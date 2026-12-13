@@ -1,0 +1,40 @@
+import { Link } from 'react-router-dom'
+import type { Product } from '../shop'
+import AddToCart from './AddToCart'
+import Price from './Price'
+import ProductImage from './ProductImage'
+
+interface Props {
+  product: Product
+  currency: string
+  ordersEnabled: boolean
+}
+
+export default function ProductCard({ product: p, currency, ordersEnabled }: Props) {
+  return (
+    <article className="product">
+      <Link to={`/product/${encodeURIComponent(p.id)}`} className="product__media" aria-label={p.title}>
+        <ProductImage images={p.images} category={p.category} alt="" />
+        {p.badge && <span className="product__badge">{p.badge}</span>}
+      </Link>
+      <div className="product__body">
+        <p className="product__cat">{p.category}</p>
+        <h3 className="product__title">
+          <Link to={`/product/${encodeURIComponent(p.id)}`}>{p.title}</Link>
+        </h3>
+        {p.short && <p className="product__short">{p.short}</p>}
+        {p.platforms.length > 0 && (
+          <ul className="tags">
+            {p.platforms.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        )}
+        <div className="product__buy">
+          <Price product={p} currency={currency} />
+          <AddToCart id={p.id} enabled={ordersEnabled} />
+        </div>
+      </div>
+    </article>
+  )
+}

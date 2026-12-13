@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "shopName": "Цифрова крамниця",
+    "tagline": "Демо-режим: підключіть Google Таблицю",
+    "afterOrder": "Це демонстраційне замовлення: лист нікуди не надсилався. Підключіть таблицю й скрипт (docs/ТАБЛИЦЯ.md), і тут з'явиться ваш текст."
+  },
+  "products": [
+    { "id": "demo-konspekty", "title": "Набір конспектів уроків (приклад)", "category": "Методичні розробки", "price": 150, "oldPrice": 200, "short": "Приклад картки методичної розробки.", "description": "Це демонстраційний товар.\n\nУ вашій таблиці тут буде повний опис.\n- можна робити списки\n- і додавати посилання https://example.com", "platforms": ["PDF", "DOCX"], "images": [], "badge": "Новинка", "order": 1 },
+    { "id": "demo-program", "title": "Програма для ПК (приклад)", "category": "Програми для ПК", "price": 300, "short": "Приклад програмного продукту для Windows і macOS.", "description": "Демонстраційний товар.", "platforms": ["Windows", "macOS"], "version": "1.0", "images": [], "order": 2 },
+    { "id": "demo-chrome", "title": "Розширення для Chrome (приклад)", "category": "Розширення Chrome", "price": 99, "short": "Приклад розширення для браузера.", "description": "Демонстраційний товар.", "platforms": ["Chrome"], "images": [], "order": 3 },
+    { "id": "demo-web", "title": "Веб-застосунок (приклад)", "category": "Веб-застосунки", "price": 0, "short": "Безкоштовний приклад із демо-посиланням.", "description": "Демонстраційний товар.", "platforms": ["Web"], "demo": "https://example.com", "images": [], "order": 4 }
+  ]
+}

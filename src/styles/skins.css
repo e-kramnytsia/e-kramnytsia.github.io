@@ -1,0 +1,87 @@
+/* Особливі прикраси «яскравих» тем. Кольори й шрифти — у themes.css. */
+
+.hero { position: relative; overflow: hidden; }
+.hero__wrap { position: relative; z-index: 1; }
+
+/* ---------- Аніме ---------- */
+[data-theme='anime'] .hero::before,
+[data-theme='anime'] .hero::after {
+  position: absolute; color: #fff; pointer-events: none; opacity: 0.85;
+  animation: skin-float 6s ease-in-out infinite;
+}
+[data-theme='anime'] .hero::before { content: '✦  ✧    ✦'; top: 12%; right: 8%; font-size: 2.2rem; letter-spacing: 0.4em; }
+[data-theme='anime'] .hero::after { content: '❀   ✧  ❀'; bottom: 10%; left: 45%; font-size: 1.6rem; letter-spacing: 0.5em; animation-delay: -3s; }
+[data-theme='anime'] .hero__title { text-shadow: 3px 3px 0 #ff3d8f, 6px 6px 0 rgba(58, 35, 80, 0.25); }
+[data-theme='anime'] .btn--primary { box-shadow: 0 5px 0 #ffb3d6; }
+[data-theme='anime'] .card__title::after { content: ' ♡'; color: var(--color-primary); }
+[data-theme='anime'] .step__num { box-shadow: 0 4px 0 #ffb3d6; }
+
+/* ---------- Техно ---------- */
+[data-theme='techno'] .hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, rgba(0, 229, 255, 0.05) 3px 4px);
+}
+[data-theme='techno'] .hero__title { text-shadow: 0 0 18px rgba(0, 229, 255, 0.6), 2px 0 0 #ff2bd6; }
+[data-theme='techno'] .hero__eyebrow::before { content: '> '; }
+[data-theme='techno'] .hero__eyebrow::after { content: '_'; animation: skin-blink 1s steps(1) infinite; }
+[data-theme='techno'] .card,
+[data-theme='techno'] .step { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+[data-theme='techno'] .btn--ghost { border-color: #ff2bd6; color: #ff8bea; }
+[data-theme='techno'] .nav__link.active { box-shadow: 0 0 14px rgba(0, 229, 255, 0.6); }
+[data-theme='techno'] .block__title::before { content: '// '; color: var(--color-primary); }
+
+/* ---------- Комікс ---------- */
+[data-theme='comic'] .header { border-bottom: 4px solid #111; }
+[data-theme='comic'] .hero { border-bottom: 4px solid #111; }
+[data-theme='comic'] .hero__title { color: #ffe066; -webkit-text-stroke: 2px #111; text-shadow: 5px 5px 0 #111; }
+[data-theme='comic'] .hero__eyebrow { display: inline-block; padding: 0.2rem 0.6rem; background: #fff; color: #111; border: 3px solid #111; transform: rotate(-2deg); }
+[data-theme='comic'] .btn { border: 3px solid #111; box-shadow: 4px 4px 0 #111; }
+[data-theme='comic'] .btn--primary { background: #ffe066; }
+[data-theme='comic'] .btn--ghost { background: #fff; color: #111; }
+[data-theme='comic'] .cards .card:nth-child(odd) { transform: rotate(-0.8deg); }
+[data-theme='comic'] .cards .card:nth-child(even) { transform: rotate(0.8deg); }
+[data-theme='comic'] .cards .card:hover { transform: translate(-3px, -3px) rotate(0deg); }
+[data-theme='comic'] .card__media { border: 3px solid #111; }
+[data-theme='comic'] .nav__link.active { border: 2px solid #111; box-shadow: 3px 3px 0 #111; }
+
+/* ---------- Піксель ---------- */
+[data-theme='pixel'] .hero__title { text-shadow: 4px 4px 0 #e0457b; line-height: 1.5; }
+[data-theme='pixel'] .hero::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16px;
+  background: repeating-linear-gradient(90deg, #3fae5a 0 16px, #2d8a45 16px 32px);
+}
+[data-theme='pixel'] .btn { border: 4px solid #0b0818; box-shadow: 4px 4px 0 #0b0818; }
+[data-theme='pixel'] .btn:active { transform: translate(4px, 4px); box-shadow: none; }
+[data-theme='pixel'] .card__more { text-decoration: none; }
+[data-theme='pixel'] h1, [data-theme='pixel'] h2, [data-theme='pixel'] h3 { line-height: 1.6; }
+
+/* ---------- Космос ---------- */
+[data-theme='space'] .hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.8;
+  background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent),
+    radial-gradient(2px 2px at 55% 30%, #ffd6f5, transparent), radial-gradient(1px 1px at 80% 80%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 90% 15%, #cfc4ff, transparent), radial-gradient(1px 1px at 45% 90%, #fff, transparent);
+  animation: skin-twinkle 4s ease-in-out infinite alternate;
+}
+[data-theme='space'] .hero__title {
+  background: linear-gradient(90deg, #fff, #d6c9ff, #ff9be0); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+[data-theme='space'] .card,
+[data-theme='space'] .step,
+[data-theme='space'] .post { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(6px); }
+[data-theme='space'] .header { background: rgba(11, 6, 48, 0.8); backdrop-filter: blur(10px); }
+[data-theme='space'] .btn--primary { box-shadow: 0 0 24px rgba(214, 201, 255, 0.6); }
+
+/* ---------- Зошит ---------- */
+[data-theme='notebook'] .hero__title { color: #2557c7; transform: rotate(-1.5deg); display: inline-block; }
+[data-theme='notebook'] .hero__text { font-size: 1.05rem; }
+[data-theme='notebook'] .block__title { display: inline-block; background: linear-gradient(transparent 55%, #fff1a8 55% 90%, transparent 90%); padding-inline: 0.3rem; }
+[data-theme='notebook'] .card { border-style: solid; }
+[data-theme='notebook'] .card__media { background: transparent; border: 2px dashed #9eb4e8; }
+[data-theme='notebook'] .step__num { background: transparent; color: #e5484d; border: 2px solid #e5484d; }
+[data-theme='notebook'] .btn--ghost { border-color: #22305a; color: #22305a; }
+[data-theme='notebook'] .nav__link.active { background: #fff1a8; color: #22305a; }
+
+@keyframes skin-float { 50% { transform: translateY(-10px); } }
+@keyframes skin-blink { 50% { opacity: 0; } }
+@keyframes skin-twinkle { from { opacity: 0.45; } to { opacity: 0.95; } }

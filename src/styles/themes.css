@@ -1,0 +1,346 @@
+/*
+  Теми сайту: кольори, шрифти, форми.
+  Щоб додати тему: скопіюйте блок [data-theme='...'], змініть значення
+  і додайте тему до списку в src/themes.ts. Особливі прикраси тем — у skins.css.
+*/
+
+/* Папір: чорно-біла, за логотипом ліцею */
+[data-theme='paper'] {
+  --color-primary: #161616;
+  --color-on-primary: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #5f5b55;
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-border: #e2ded6;
+  --notice-bg: #efebe3;
+  --hero-bg: linear-gradient(135deg, #0b0b0b, #1f1f1f);
+  --hero-text: #ffffff;
+  --hero-muted: #cfcac0;
+  --hero-btn-text: #0b0b0b;
+  --footer-bg: #0b0b0b;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+/* Озеро: Спокійна синя */
+:where(:root),
+[data-theme='lake'] {
+  --color-primary: #1f4e79;
+  --color-on-primary: #ffffff;
+  --color-text: #1b2733;
+  --color-muted: #566573;
+  --color-bg: #f1f5f9;
+  --color-surface: #ffffff;
+  --color-border: #d9e2ec;
+  --notice-bg: #e3edf6;
+  --hero-bg: linear-gradient(135deg, #12304d, #1f4e79);
+  --hero-text: #ffffff;
+  --hero-muted: #b9cde0;
+  --hero-btn-text: #12304d;
+  --footer-bg: #12304d;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+/* Очерет: Спокійна зелена */
+[data-theme='reed'] {
+  --color-primary: #2f5d3a;
+  --color-on-primary: #ffffff;
+  --color-text: #1e2a20;
+  --color-muted: #5b6b5d;
+  --color-bg: #f3f5ef;
+  --color-surface: #ffffff;
+  --color-border: #dde4d6;
+  --notice-bg: #e6eedf;
+  --hero-bg: linear-gradient(135deg, #1d3a25, #2f5d3a);
+  --hero-text: #ffffff;
+  --hero-muted: #c3d6c2;
+  --hero-btn-text: #1d3a25;
+  --footer-bg: #1d3a25;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+/* Світанок: Тепла теракотова */
+[data-theme='dawn'] {
+  --color-primary: #b4532a;
+  --color-on-primary: #ffffff;
+  --color-text: #2b1d16;
+  --color-muted: #76604f;
+  --color-bg: #fbf5f0;
+  --color-surface: #ffffff;
+  --color-border: #efdfd2;
+  --notice-bg: #f8e6d8;
+  --hero-bg: linear-gradient(135deg, #7a3417, #c2643a);
+  --hero-text: #ffffff;
+  --hero-muted: #f5d3bd;
+  --hero-btn-text: #7a3417;
+  --footer-bg: #5e2812;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+/* Ніч: Темна */
+[data-theme='night'] {
+  --color-primary: #ece8df;
+  --color-on-primary: #121212;
+  --color-text: #ece8df;
+  --color-muted: #a8a29a;
+  --color-bg: #121212;
+  --color-surface: #1c1c1c;
+  --color-border: #2e2e2e;
+  --notice-bg: #242322;
+  --hero-bg: linear-gradient(135deg, #1c1c1c, #2a2826);
+  --hero-text: #f5f2ea;
+  --hero-muted: #a8a29a;
+  --hero-btn-text: #121212;
+  --footer-bg: #0a0a0a;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: invert(1);
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+/* Контраст: Для людей зі слабким зором */
+[data-theme='contrast'] {
+  --color-primary: #ffd400;
+  --color-on-primary: #000000;
+  --color-text: #ffffff;
+  --color-muted: #ffe766;
+  --color-bg: #000000;
+  --color-surface: #000000;
+  --color-border: #ffd400;
+  --notice-bg: #1a1a00;
+  --hero-bg: linear-gradient(135deg, #000000, #000000);
+  --hero-text: #ffd400;
+  --hero-muted: #ffffff;
+  --hero-btn-text: #000000;
+  --footer-bg: #000000;
+  --footer-text: #ffffff;
+  --logo-filter: invert(1);
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+
+/* ===== Яскраві стилі: окремі шрифти, форми і візерунки ===== */
+
+/* Аніме: Пастельні кольори, зірочки, круглі форми */
+[data-theme='anime'] {
+  --color-primary: #ff3d8f;
+  --color-on-primary: #ffffff;
+  --color-text: #3a2350;
+  --color-muted: #8a6fa3;
+  --color-bg: #fff5fb;
+  --color-surface: #ffffff;
+  --color-border: #ffc9e3;
+  --notice-bg: #ffe6f3;
+  --hero-bg: linear-gradient(120deg, #ff8fc7 0%, #c8a4ff 50%, #8ec5ff 100%);
+  --hero-text: #ffffff;
+  --hero-muted: #fff0f8;
+  --hero-btn-text: #ff3d8f;
+  --footer-bg: #3a2350;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 0 10px 24px rgba(255, 61, 143, 0.25);
+  --font-heading: 'M PLUS Rounded 1c', 'Nunito', sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --heading-weight: 800;
+  --radius: 26px;
+  --radius-sm: 14px;
+  --bw: 2px;
+  --card-shadow: 0 6px 0 #ffc9e3;
+  --card-hover-shadow: 0 10px 0 #ff9fcb;
+  --card-hover-transform: translateY(-4px) rotate(-1deg);
+  --bg-pattern: radial-gradient(#ffd6ea 2px, transparent 2.5px), radial-gradient(#d9e9ff 2px, transparent 2.5px);
+  --bg-size: 36px 36px, 36px 36px;
+  color-scheme: light;
+}
+
+/* Техно: Неон, сітка й моноширинний шрифт */
+[data-theme='techno'] {
+  --color-primary: #00e5ff;
+  --color-on-primary: #001018;
+  --color-text: #d8f3ff;
+  --color-muted: #7a9bb5;
+  --color-bg: #070b12;
+  --color-surface: #0d1520;
+  --color-border: #1d3347;
+  --notice-bg: #0b2230;
+  --hero-bg: linear-gradient(160deg, #050a12 0%, #0a1f33 60%, #2a0a3a 100%);
+  --hero-text: #e6fbff;
+  --hero-muted: #00e5ff;
+  --hero-btn-text: #001018;
+  --footer-bg: #03060b;
+  --footer-text: rgba(216, 243, 255, 0.75);
+  --logo-filter: invert(1);
+  --shadow: 0 0 24px rgba(0, 229, 255, 0.35);
+  --font-heading: 'Unbounded', sans-serif;
+  --font-body: 'JetBrains Mono', ui-monospace, monospace;
+  --heading-weight: 800;
+  --heading-transform: uppercase;
+  --heading-spacing: 0.03em;
+  --heading-adjust: 0.5;
+  --radius: 2px;
+  --radius-sm: 2px;
+  --radius-btn: 2px;
+  --radius-badge: 2px;
+  --card-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.08);
+  --card-hover-shadow: 0 0 0 1px #00e5ff, 0 0 28px rgba(0, 229, 255, 0.35);
+  --bg-pattern: linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  --bg-size: 40px 40px;
+  color-scheme: dark;
+}
+
+/* Комікс: Товсті контури, яскраві плями, крапки */
+[data-theme='comic'] {
+  --color-primary: #e63946;
+  --color-on-primary: #ffffff;
+  --color-text: #111111;
+  --color-muted: #3d3d3d;
+  --color-bg: #fff6cc;
+  --color-surface: #ffffff;
+  --color-border: #111111;
+  --notice-bg: #ffe066;
+  --hero-bg: radial-gradient(rgba(0, 0, 0, 0.18) 1.5px, transparent 2px) 0 0 / 12px 12px, linear-gradient(135deg, #1d9bf0, #6c5ce7);
+  --hero-text: #ffffff;
+  --hero-muted: #ffe066;
+  --hero-btn-text: #111111;
+  --footer-bg: #111111;
+  --footer-text: #ffffff;
+  --logo-filter: none;
+  --shadow: 8px 8px 0 #111111;
+  --font-heading: 'Rubik Mono One', 'Rubik', sans-serif;
+  --font-body: 'Rubik', system-ui, sans-serif;
+  --heading-weight: 400;
+  --heading-transform: uppercase;
+  --heading-adjust: 0.5;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-btn: 8px;
+  --radius-badge: 8px;
+  --bw: 3px;
+  --card-shadow: 6px 6px 0 #111111;
+  --card-hover-shadow: 10px 10px 0 #111111;
+  --card-hover-transform: translate(-3px, -3px) rotate(-1deg);
+  --bg-pattern: radial-gradient(#f5c84c 1.6px, transparent 2px);
+  --bg-size: 14px 14px;
+  color-scheme: light;
+}
+
+/* Піксель: Ретро-гра у стилі 8 біт */
+[data-theme='pixel'] {
+  --color-primary: #ffcc00;
+  --color-on-primary: #1a1336;
+  --color-text: #f4f1ff;
+  --color-muted: #aaa3dc;
+  --color-bg: #1a1336;
+  --color-surface: #271e52;
+  --color-border: #f4f1ff;
+  --notice-bg: #33296b;
+  --hero-bg: linear-gradient(#4a2c9c, #1a1336);
+  --hero-text: #ffffff;
+  --hero-muted: #ffcc00;
+  --hero-btn-text: #1a1336;
+  --footer-bg: #0f0b22;
+  --footer-text: #cfc9ff;
+  --logo-filter: invert(1);
+  --shadow: 0 0 0 4px #ffcc00;
+  --font-heading: 'Press Start 2P', monospace;
+  --font-body: 'Pixelify Sans', monospace;
+  --heading-weight: 400;
+  --heading-adjust: 0.42;
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-btn: 0;
+  --radius-badge: 0;
+  --bw: 4px;
+  --card-shadow: 6px 6px 0 #0b0818;
+  --card-hover-shadow: 6px 6px 0 #ffcc00;
+  --card-hover-transform: translate(-2px, -2px);
+  --bg-pattern: linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.03) 75%), linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.03) 75%);
+  --bg-size: 16px 16px;
+  color-scheme: dark;
+}
+
+/* Космос: Зоряне небо й фіолетове сяйво */
+[data-theme='space'] {
+  --color-primary: #b69cff;
+  --color-on-primary: #0b0620;
+  --color-text: #ece9ff;
+  --color-muted: #a59fd0;
+  --color-bg: #070420;
+  --color-surface: #140d38;
+  --color-border: #2c2266;
+  --notice-bg: #1c1450;
+  --hero-bg: radial-gradient(ellipse at 75% 20%, #5b2bd6 0%, transparent 55%), radial-gradient(ellipse at 10% 90%, #c2188b 0%, transparent 45%), #0b0630;
+  --hero-text: #ffffff;
+  --hero-muted: #d6c9ff;
+  --hero-btn-text: #0b0620;
+  --footer-bg: #04021a;
+  --footer-text: rgba(236, 233, 255, 0.75);
+  --logo-filter: invert(1);
+  --shadow: 0 0 30px rgba(182, 156, 255, 0.35);
+  --font-heading: 'Exo 2', sans-serif;
+  --font-body: 'Exo 2', system-ui, sans-serif;
+  --heading-weight: 800;
+  --radius: 20px;
+  --card-shadow: 0 0 0 1px rgba(182, 156, 255, 0.05);
+  --card-hover-shadow: 0 0 0 1px #b69cff, 0 0 32px rgba(182, 156, 255, 0.35);
+  --bg-pattern: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #cfc4ff, transparent), radial-gradient(1.5px 1.5px at 160px 60px, #fff, transparent), radial-gradient(1px 1px at 230px 180px, #fff, transparent), radial-gradient(1.5px 1.5px at 60px 210px, #ffd6f5, transparent);
+  --bg-size: 260px 260px;
+  color-scheme: dark;
+}
+
+/* Зошит: Рукописний шрифт на аркуші в лінійку */
+[data-theme='notebook'] {
+  --color-primary: #2557c7;
+  --color-on-primary: #ffffff;
+  --color-text: #22305a;
+  --color-muted: #5b6890;
+  --color-bg: #fffef6;
+  --color-surface: #fffffb;
+  --color-border: #22305a;
+  --notice-bg: #fff1a8;
+  --hero-bg: linear-gradient(90deg, transparent 70px, #f28b9b 70px 72px, transparent 72px), repeating-linear-gradient(#fff9d9 0 31px, #b9d4ff 31px 32px);
+  --hero-text: #22305a;
+  --hero-muted: #2557c7;
+  --hero-btn-text: #ffffff;
+  --footer-bg: #22305a;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 3px 4px 0 rgba(34, 48, 90, 0.25);
+  --font-heading: 'Caveat', cursive;
+  --font-body: 'Comfortaa', system-ui, sans-serif;
+  --heading-adjust: 0.62;
+  --radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --radius-sm: 12px 4px 12px 4px;
+  --radius-btn: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --radius-badge: 50% 45% 55% 50%;
+  --bw: 2px;
+  --card-hover-transform: rotate(-1.2deg) translateY(-2px);
+  --bg-pattern: repeating-linear-gradient(transparent 0 31px, #d7e6ff 31px 32px);
+  --bg-size: auto;
+  color-scheme: light;
+}

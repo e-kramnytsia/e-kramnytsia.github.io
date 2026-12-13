@@ -1,0 +1,22 @@
+node_modules
+dist
+*.log
+.DS_Store
+
+# змінні середовища та локальні налаштування
+.env
+.env.*
+.netlify
+
+# ключі службового акаунта Google (якщо колись користуватиметесь Netlify-версією)
+*.pem
+*-service-account*.json
+*credentials*.json
+
+# вивантаження з таблиць і особисті нотатки
+*.csv
+*.xlsx
+*.xls
+orders/
+private/
+notes/
