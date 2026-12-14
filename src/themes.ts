@@ -38,7 +38,7 @@ export const themes: Theme[] = [
   { id: 'contrast', name: 'Контраст', description: 'Для людей зі слабким зором', group: 'classic', swatch: 'linear-gradient(135deg, #000000 50%, #ffd400 50%)' },
 ]
 
-export const DEFAULT_THEME = 'paper'
+export const DEFAULT_THEME = 'vyshyvanka'
 export const THEME_STORAGE_KEY = 'career-theme'
 
 /** Підключити шрифти теми (один раз) */
