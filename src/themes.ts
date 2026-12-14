@@ -14,7 +14,7 @@ export const groupNames: Record<Theme['group'], string> = {
   classic: 'Класичні',
 }
 
-// Порядок тут = порядок у списку тем. Типова тема — «Озеро».
+// Порядок тут = порядок у списку тем. Типова тема — «Папір».
 export const themes: Theme[] = [
   { id: 'anime', name: 'Аніме', description: 'Пастельні кольори, зірочки, круглі форми', group: 'bold', swatch: 'linear-gradient(135deg, #ff8fc7, #8ec5ff)',
     fonts: 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Nunito:wght@400;700&display=swap' },
@@ -28,7 +28,9 @@ export const themes: Theme[] = [
     fonts: 'https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800&display=swap' },
   { id: 'notebook', name: 'Зошит', description: 'Рукописний шрифт на аркуші в лінійку', group: 'bold', swatch: 'repeating-linear-gradient(#fffef6 0 6px, #9ec5ff 6px 7px)',
     fonts: 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@400;700&display=swap' },
-  { id: 'paper', name: 'Папір', description: 'Чорно-біла', group: 'classic', swatch: '#161616' },
+  { id: 'vyshyvanka', name: 'Вишиванка', description: 'Біла, синя й жовта, з орнаментною стрічкою', group: 'bold', swatch: 'linear-gradient(135deg, #1e40af 50%, #f5c518 50%)',
+    fonts: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@400;600;700&display=swap' },
+  { id: 'paper', name: 'Папір', description: 'Чорно-біла, за логотипом ліцею', group: 'classic', swatch: '#161616' },
   { id: 'lake', name: 'Озеро', description: 'Спокійна синя', group: 'classic', swatch: '#1f4e79' },
   { id: 'reed', name: 'Очерет', description: 'Спокійна зелена', group: 'classic', swatch: '#2f5d3a' },
   { id: 'dawn', name: 'Світанок', description: 'Тепла теракотова', group: 'classic', swatch: '#b4532a' },
@@ -36,8 +38,8 @@ export const themes: Theme[] = [
   { id: 'contrast', name: 'Контраст', description: 'Для людей зі слабким зором', group: 'classic', swatch: 'linear-gradient(135deg, #000000 50%, #ffd400 50%)' },
 ]
 
-export const DEFAULT_THEME = 'lake'
-export const THEME_STORAGE_KEY = 'shop-theme'
+export const DEFAULT_THEME = 'paper'
+export const THEME_STORAGE_KEY = 'career-theme'
 
 /** Підключити шрифти теми (один раз) */
 export function loadThemeFonts(id: string) {

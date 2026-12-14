@@ -68,7 +68,7 @@
 }
 [data-theme='space'] .card,
 [data-theme='space'] .step,
-[data-theme='space'] .post { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(6px); }
+[data-theme='space'] .event { background: rgba(255, 255, 255, 0.04); backdrop-filter: blur(6px); }
 [data-theme='space'] .header { background: rgba(11, 6, 48, 0.8); backdrop-filter: blur(10px); }
 [data-theme='space'] .btn--primary { box-shadow: 0 0 24px rgba(214, 201, 255, 0.6); }
 
@@ -81,6 +81,61 @@
 [data-theme='notebook'] .step__num { background: transparent; color: #e5484d; border: 2px solid #e5484d; }
 [data-theme='notebook'] .btn--ghost { border-color: #22305a; color: #22305a; }
 [data-theme='notebook'] .nav__link.active { background: #fff1a8; color: #22305a; }
+
+/* ---------- Вишиванка ---------- */
+/* Орнаментна стрічка під шапкою: візерунок по краях і тонка лінія посередині */
+[data-theme='vyshyvanka'] .header { border-bottom: 0; box-shadow: 0 1px 0 #efe3b5; }
+[data-theme='vyshyvanka'] .header::after {
+  content: ''; display: block; height: 30px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='24' viewBox='0 0 132 24'%3E%3Cg transform='translate(22 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3Cpath d='M41 12h6M44 9v6' stroke='%231b1b1b' stroke-width='2'/%3E%3Cg transform='translate(66 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231b1b1b'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231b1b1b' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3Cpath d='M85 12h6M88 9v6' stroke='%231b1b1b' stroke-width='2'/%3E%3Cg transform='translate(110 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3Ccircle cx='4' cy='12' r='2' fill='%23f5c518'/%3E%3Ccircle cx='128' cy='12' r='2' fill='%23f5c518'/%3E%3C/svg%3E") left max(1rem, calc(50% - 560px)) center / 132px 24px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='24' viewBox='0 0 132 24'%3E%3Cg transform='translate(22 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3Cpath d='M41 12h6M44 9v6' stroke='%231b1b1b' stroke-width='2'/%3E%3Cg transform='translate(66 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231b1b1b'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231b1b1b' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3Cpath d='M85 12h6M88 9v6' stroke='%231b1b1b' stroke-width='2'/%3E%3Cg transform='translate(110 12)'%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af'/%3E%3Crect x='-7' y='-7' width='14' height='14' fill='%231e40af' transform='rotate(45)'/%3E%3Crect x='-4' y='-4' width='8' height='8' fill='%23f5c518' transform='rotate(45)'/%3E%3Crect x='-1.5' y='-1.5' width='3' height='3' fill='%231b1b1b'/%3E%3C/g%3E%3Ccircle cx='4' cy='12' r='2' fill='%23f5c518'/%3E%3Ccircle cx='128' cy='12' r='2' fill='%23f5c518'/%3E%3C/svg%3E") right max(1rem, calc(50% - 560px)) center / 132px 24px no-repeat,
+    linear-gradient(#d9c88c, #d9c88c) center / min(calc(100% - 340px), 820px) 1px no-repeat,
+    #fcf1c9;
+}
+[data-theme='vyshyvanka'] .logo__title { color: var(--color-primary); font-size: 1.2rem; }
+[data-theme='vyshyvanka'] .nav__link { font-weight: 700; color: var(--hero-text); }
+[data-theme='vyshyvanka'] .nav__link:hover { background: #eef3fd; }
+[data-theme='vyshyvanka'] .nav__link.active { background: var(--color-primary); color: #fff; box-shadow: 0 6px 14px rgba(30, 64, 175, 0.25); }
+/* Великий заголовок із жовтим підкресленням */
+[data-theme='vyshyvanka'] .hero__title {
+  font-weight: 900; letter-spacing: -0.01em;
+  text-decoration: underline; text-decoration-color: #f5c518; text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.06em; text-decoration-skip-ink: none;
+}
+[data-theme='vyshyvanka'] .hero__eyebrow { color: var(--color-primary); font-weight: 700; }
+[data-theme='vyshyvanka'] .illus.hero__art { background: var(--color-primary); }
+/* Сині кнопки з тінню; друга кнопка — підкреслене посилання */
+[data-theme='vyshyvanka'] .btn { font-weight: 700; }
+[data-theme='vyshyvanka'] .btn--primary,
+[data-theme='vyshyvanka'] .btn--dark { background: var(--color-primary); color: #fff; box-shadow: 0 10px 22px rgba(30, 64, 175, 0.28); }
+[data-theme='vyshyvanka'] .btn--ghost { border: 0; padding-inline: 0.4rem; color: var(--color-primary); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+/* Заголовки блоків із жовтими «променями» */
+[data-theme='vyshyvanka'] .block__title { color: var(--hero-text); }
+[data-theme='vyshyvanka'] .block__title::before {
+  content: ''; display: inline-block; width: 28px; height: 20px; margin-right: 0.6rem; vertical-align: 0.4em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20' viewBox='0 0 28 20'%3E%3Cg stroke='%23f5c518' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 9 2 4'/%3E%3Cpath d='M14 7V2'/%3E%3Cpath d='M23 9l3-5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Картки розділів — пастельні «чипи»: у кожної свій колір */
+[data-theme='vyshyvanka'] .cards > * { --chip-bg: var(--notice-bg); --chip-fg: var(--color-primary); }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+1) { --chip-bg: #fdf0c4; --chip-fg: #b7791f; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+2) { --chip-bg: #e3ecfb; --chip-fg: #1e40af; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+3) { --chip-bg: #dcf3ea; --chip-fg: #138a63; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+4) { --chip-bg: #fde4e4; --chip-fg: #d63c3c; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+5) { --chip-bg: #e8f5d6; --chip-fg: #4d8a1e; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+6) { --chip-bg: #ece5fb; --chip-fg: #6d3fc4; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+7) { --chip-bg: #e0f0fd; --chip-fg: #1f6fb2; }
+[data-theme='vyshyvanka'] .cards > :nth-child(8n+8) { --chip-bg: #fdebc8; --chip-fg: #b45f06; }
+[data-theme='vyshyvanka'] .card__media { background: var(--chip-bg); }
+[data-theme='vyshyvanka'] .card__media .illus { background: var(--chip-fg); }
+[data-theme='vyshyvanka'] .card:hover { border-color: var(--chip-fg); }
+[data-theme='vyshyvanka'] .card__title { color: var(--hero-text); }
+[data-theme='vyshyvanka'] .step__num { background: #f5c518; color: var(--hero-text); }
+[data-theme='vyshyvanka'] .event__date { background: var(--color-primary); }
+[data-theme='vyshyvanka'] .pagination__btn { border-radius: 12px; }
+@media (max-width: 760px) {
+  [data-theme='vyshyvanka'] .header::after { height: 22px; background-size: 99px 18px, 99px 18px, 0 0; }
+}
 
 @keyframes skin-float { 50% { transform: translateY(-10px); } }
 @keyframes skin-blink { 50% { opacity: 0; } }

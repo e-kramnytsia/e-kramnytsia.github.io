@@ -4,7 +4,8 @@
   і додайте тему до списку в src/themes.ts. Особливі прикраси тем — у skins.css.
 */
 
-/* Папір: чорно-біла, за логотипом ліцею */
+/* Папір: Чорно-біла, за логотипом ліцею */
+:root,
 [data-theme='paper'] {
   --color-primary: #161616;
   --color-on-primary: #ffffff;
@@ -28,7 +29,6 @@
 }
 
 /* Озеро: Спокійна синя */
-:where(:root),
 [data-theme='lake'] {
   --color-primary: #1f4e79;
   --color-on-primary: #ffffff;
@@ -342,5 +342,36 @@
   --card-hover-transform: rotate(-1.2deg) translateY(-2px);
   --bg-pattern: repeating-linear-gradient(transparent 0 31px, #d7e6ff 31px 32px);
   --bg-size: auto;
+  color-scheme: light;
+}
+
+/* Вишиванка: Біла, синя й жовта, з орнаментною стрічкою.
+   Прикраси (стрічка під шапкою, підкреслення, кольорові «чипи») — у skins.css */
+[data-theme='vyshyvanka'] {
+  --color-primary: #1e40af;
+  --color-on-primary: #ffffff;
+  --color-text: #1b2559;
+  --color-muted: #5b6585;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-border: #e2e7f1;
+  --notice-bg: #fdf3cf;
+  --hero-bg: linear-gradient(180deg, #fbfcff 0%, #eef3fd 100%);
+  --hero-text: #13235e;
+  --hero-muted: #4a5680;
+  --hero-btn-text: #ffffff;
+  --footer-bg: #13235e;
+  --footer-text: rgba(255, 255, 255, 0.85);
+  --logo-filter: none;
+  --shadow: 0 12px 28px rgba(19, 35, 94, 0.12);
+  --font-heading: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --heading-weight: 800;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-btn: 14px;
+  --radius-badge: 12px;
+  --card-shadow: 0 2px 6px rgba(19, 35, 94, 0.05);
+  --card-hover-shadow: 0 14px 30px rgba(30, 64, 175, 0.15);
   color-scheme: light;
 }
