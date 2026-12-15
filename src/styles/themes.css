@@ -5,7 +5,6 @@
 */
 
 /* Папір: Чорно-біла, за логотипом ліцею */
-:root,
 [data-theme='paper'] {
   --color-primary: #161616;
   --color-on-primary: #ffffff;
@@ -347,6 +346,7 @@
 
 /* Вишиванка: Біла, синя й жовта, з орнаментною стрічкою.
    Прикраси (стрічка під шапкою, підкреслення, кольорові «чипи») — у skins.css */
+:root:not([data-theme]),
 [data-theme='vyshyvanka'] {
   --color-primary: #1e40af;
   --color-on-primary: #ffffff;

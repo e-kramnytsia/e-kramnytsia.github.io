@@ -5,8 +5,9 @@
  *  POST (JSON, text/plain) → оформлення замовлення: лист власнику + рядок у аркуші «Замовлення»
  *
  * Таблиця лишається приватною: сайт бачить тільки те, що повертає цей скрипт.
- * E-mail власника й посилання на файли товарів НІКОЛИ не потрапляють на сайт:
- * вони потрібні лише для листа вам.
+ * E-mail власника й посилання на файли платних товарів НІКОЛИ не потрапляють на сайт:
+ * вони потрібні лише для листа вам. Посилання на файл БЕЗКОШТОВНОГО товару (ціна 0)
+ * покупець отримує одразу після оформлення замовлення: сайт запускає завантаження.
  * Інструкція: docs/ТАБЛИЦЯ.md
  */
 
@@ -127,12 +128,52 @@ function placeOrder_(data) {
     return fail_('mail', 'Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам листом.');
   }
 
+  // Безкоштовні матеріали видаємо одразу: сайт отримує посилання й запускає завантаження,
+  // а покупцю ще й приходить лист із цими посиланнями (щоб не загубилися).
+  var freebies = items.filter(function (p) { return p.price === 0 && /^https?:\/\//.test(p.file || ''); });
+  if (freebies.length) {
+    try {
+      sendBuyerFreeMail_(email, owner, settings, number, freebies);
+    } catch (err) {
+      // Не критично: посилання покупець уже отримав на сайті
+    }
+  }
+
   return {
     ok: true,
     number: number,
     total: total,
-    items: items.map(function (p) { return { id: p.id, title: p.title, price: p.price }; }),
+    items: items.map(function (p) {
+      var item = { id: p.id, title: p.title, price: p.price };
+      if (p.price === 0 && /^https?:\/\//.test(p.file || '')) item.download = p.file;
+      return item;
+    }),
   };
+}
+
+/** Лист покупцю з посиланнями на безкоштовні матеріали. */
+function sendBuyerFreeMail_(email, owner, settings, number, freebies) {
+  var shop = settings['назва_магазину'] || 'Магазин';
+  var text =
+    'Дякуємо за замовлення № ' + number + '!\n\n' +
+    'Ваші безкоштовні матеріали:\n' +
+    freebies.map(function (p, i) { return (i + 1) + '. ' + p.title + '\n   ' + p.file; }).join('\n') +
+    '\n\nЯкщо посилання не відкривається, просто дайте відповідь на цей лист.';
+  var html =
+    '<h2>Дякуємо за замовлення № ' + esc_(number) + '!</h2>' +
+    '<p>Ваші безкоштовні матеріали:</p><ol>' +
+    freebies.map(function (p) {
+      return '<li><b>' + esc_(p.title) + '</b><br><a href="' + esc_(p.file) + '">Завантажити</a></li>';
+    }).join('') +
+    '</ol><p>Якщо посилання не відкривається, просто дайте відповідь на цей лист.</p>';
+  MailApp.sendEmail({
+    to: email,
+    replyTo: owner,
+    subject: shop + ': ваші матеріали (замовлення № ' + number + ')',
+    body: text,
+    htmlBody: html,
+    name: shop,
+  });
 }
 
 function sendOwnerMail_(owner, settings, o) {
@@ -140,10 +181,13 @@ function sendOwnerMail_(owner, settings, o) {
   var lines = [];
   var rows = [];
   o.items.forEach(function (p, i) {
-    lines.push((i + 1) + '. ' + p.title + ' — ' + money_(p.price, settings) + '\n   Файл для видачі: ' + (p.file || '(не вказано в таблиці)'));
+    var auto = p.price === 0 && /^https?:\/\//.test(p.file || '');
+    lines.push((i + 1) + '. ' + p.title + ' — ' + money_(p.price, settings) + '\n   Файл для видачі: ' + (p.file || '(не вказано в таблиці)') +
+      (auto ? '\n   ✔ Безкоштовний: покупець уже отримав файл автоматично' : ''));
     rows.push(
       '<tr><td>' + (i + 1) + '</td><td>' + esc_(p.title) + '</td><td style="text-align:right;white-space:nowrap">' +
-      esc_(money_(p.price, settings)) + '</td><td>' + linkOrText_(p.file) + '</td></tr>'
+      esc_(money_(p.price, settings)) + '</td><td>' + linkOrText_(p.file) +
+      (auto ? '<br><i>✔ видано автоматично</i>' : '') + '</td></tr>'
     );
   });
   var text =
@@ -153,7 +197,9 @@ function sendOwnerMail_(owner, settings, o) {
     'Коментар: ' + (o.comment || '—') + '\n\n' +
     'Товари:\n' + lines.join('\n') + '\n\n' +
     'РАЗОМ ДО СПЛАТИ: ' + money_(o.total, settings) + '\n\n' +
-    'Що далі: натисніть «Відповісти» — лист піде покупцю (' + o.email + '). Надішліть реквізити, після оплати та отримання скріншота надішліть товар.';
+    (o.total > 0
+      ? 'Що далі: натисніть «Відповісти» — лист піде покупцю (' + o.email + '). Надішліть реквізити, після оплати та отримання скріншота надішліть товар.'
+      : 'Замовлення безкоштовне: якщо у всіх товарів у таблиці вказано «Файл», покупець уже отримав матеріали, нічого робити не треба.');
   var html =
     '<h2>Нове замовлення № ' + esc_(o.number) + '</h2>' +
     '<p><b>E-mail покупця:</b> <a href="mailto:' + esc_(o.email) + '">' + esc_(o.email) + '</a><br>' +
@@ -162,7 +208,9 @@ function sendOwnerMail_(owner, settings, o) {
     '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse">' +
     '<tr><th>№</th><th>Товар</th><th>Ціна</th><th>Файл для видачі</th></tr>' + rows.join('') + '</table>' +
     '<p style="font-size:16px"><b>РАЗОМ ДО СПЛАТИ: ' + esc_(money_(o.total, settings)) + '</b></p>' +
-    '<p>Що далі: натисніть «Відповісти» — лист піде покупцю. Надішліть реквізити, після оплати й отримання скріншота надішліть товар.</p>';
+    (o.total > 0
+      ? '<p>Що далі: натисніть «Відповісти» — лист піде покупцю. Надішліть реквізити, після оплати й отримання скріншота надішліть товар.</p>'
+      : '<p>Замовлення безкоштовне: якщо у всіх товарів у таблиці вказано «Файл», покупець уже отримав матеріали, нічого робити не треба.</p>');
   MailApp.sendEmail({
     to: owner,
     replyTo: o.email,

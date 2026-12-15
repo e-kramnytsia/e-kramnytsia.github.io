@@ -8,8 +8,10 @@ import './styles/themes.css'
 import './styles/global.css'
 import './styles/skins.css'
 
-// Шрифти збереженої теми підвантажуються одразу
-loadThemeFonts(currentTheme())
+// Тема (збережена або типова «Вишиванка») і її шрифти застосовуються одразу
+const theme = currentTheme()
+document.documentElement.dataset.theme = theme
+loadThemeFonts(theme)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,6 +1,10 @@
+import { useEffect, useRef } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { formatPrice, useCatalog, type OrderResult } from '../shop'
 import { site } from '../site'
+import { startDownload, toDownloadLink } from '../download'
+
+const STARTED_KEY = 'shop-downloads-started'
 
 function lastOrder(): (OrderResult & { email: string }) | null {
   try {
@@ -13,10 +17,43 @@ function lastOrder(): (OrderResult & { email: string }) | null {
 export default function OrderDonePage() {
   const order = lastOrder()
   const { catalog } = useCatalog()
+  const autoStarted = useRef(false)
+
+  // Безкоштовні матеріали з посиланням на файл
+  const downloads = (order?.items ?? []).flatMap((i) => {
+    const link = i.download ? toDownloadLink(i.download) : null
+    return link ? [{ ...i, link }] : []
+  })
+  const paid = (order?.items ?? []).filter((i) => i.price > 0)
+  const freeWithoutFile = (order?.items ?? []).filter((i) => i.price === 0 && !i.download)
+
+  // Завантаження стартує автоматично один раз на замовлення (не повторюється після оновлення сторінки)
+  useEffect(() => {
+    if (!order || autoStarted.current) return
+    autoStarted.current = true
+    let started: string | null = null
+    try {
+      started = sessionStorage.getItem(STARTED_KEY)
+    } catch {
+      /* немає доступу до сховища */
+    }
+    if (started === order.number) return
+    const direct = downloads.filter((d) => d.link.direct)
+    if (!direct.length) return
+    direct.forEach((d, i) => window.setTimeout(() => startDownload(d.link.url), 400 + i * 1200))
+    try {
+      sessionStorage.setItem(STARTED_KEY, order.number)
+    } catch {
+      /* не страшно */
+    }
+  }, [order, downloads])
+
   if (!order) return <Navigate to="/" replace />
   const currency = catalog?.settings.currency ?? 'грн'
   const catalogSection = site.sections.find((s) => s.type === 'catalog')
   const after = catalog?.settings.afterOrder
+  const hasDirect = downloads.some((d) => d.link.direct)
+  const needsMail = paid.length > 0 || freeWithoutFile.length > 0
 
   return (
     <section className="container block article">
@@ -35,14 +72,47 @@ export default function OrderDonePage() {
       <p className="cart-total">
         Разом: <strong>{formatPrice(order.total, currency)}</strong>
       </p>
-      <div className="notice">
-        <p>
-          <strong>Що далі:</strong> ми надішлемо реквізити для оплати на <strong>{order.email}</strong>. Перевірте також папку «Спам».
-          Після оплати надішліть у відповідь на цей лист скріншот або квитанцію, і ми відправимо вам товар. Якщо лист вам не надійшов, надішліть лист на 
-          адресу <strong>axel.zel.eve@gmail.com</strong>, в темі вкажіть "Замовлення", в листі вкажіть назву товару та адресу, на яку надіслати товар або реквізити для оплати, якщо товар не безкоштовний.
-        </p>
-        {after && <p style={{ whiteSpace: 'pre-line' }}>{after}</p>}
-      </div>
+
+      {downloads.length > 0 && (
+        <div className="notice downloads">
+          <p>
+            <strong>⬇️ Ваші безкоштовні матеріали.</strong>{' '}
+            {hasDirect
+              ? 'Завантаження вже почалося. Якщо файл не з’явився, натисніть кнопку нижче.'
+              : 'Натисніть кнопку, щоб відкрити й завантажити матеріал.'}{' '}
+            Посилання ми також надіслали на <strong>{order.email}</strong>.
+          </p>
+          <ul className="downloads__list">
+            {downloads.map((d) => (
+              <li key={d.id} className="downloads__item">
+                <span className="downloads__title">{d.title}</span>
+                <a className="btn btn--dark" href={d.link.url} target="_blank" rel="noopener noreferrer">
+                  {d.link.direct ? 'Завантажити' : 'Відкрити'}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {(needsMail || after) && (
+        <div className="notice">
+          {paid.length > 0 ? (
+            <p>
+              <strong>Що далі:</strong> ми надішлемо реквізити для оплати{downloads.length > 0 ? ' платних товарів' : ''} на <strong>{order.email}</strong>. Перевірте також папку «Спам».
+              Після оплати надішліть у відповідь на цей лист скріншот або квитанцію, і ми відправимо вам товар. Якщо лист вам не надійшов, надішліть лист на
+              адресу <strong>axel.zel.eve@gmail.com</strong>, в темі вкажіть "Замовлення", в листі вкажіть назву товару та адресу, на яку надіслати товар або реквізити для оплати, якщо товар не безкоштовний.
+            </p>
+          ) : freeWithoutFile.length > 0 ? (
+            <p>
+              <strong>Що далі:</strong> ми надішлемо матеріали на <strong>{order.email}</strong>. Перевірте також папку «Спам». Якщо лист вам не надійшов,
+              напишіть на адресу <strong>axel.zel.eve@gmail.com</strong>, в темі вкажіть "Замовлення", а в листі назву матеріалу.
+            </p>
+          ) : null}
+          {after && <p style={{ whiteSpace: 'pre-line' }}>{after}</p>}
+        </div>
+      )}
+
       <p>
         {catalogSection && (
           <Link to={`/${catalogSection.id}`} className="btn btn--dark">

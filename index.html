@@ -11,10 +11,11 @@
     <script>
       // Застосувати збережену тему до показу сторінки, щоб не було «блимання»
       try {
-        var t = localStorage.getItem('shop-theme')
-        if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'night'
-        if (t) document.documentElement.dataset.theme = t
-      } catch (e) {}
+        // Типова тема — «Вишиванка» (має збігатися з DEFAULT_THEME у src/themes.ts)
+        document.documentElement.dataset.theme = localStorage.getItem('shop-theme') || 'vyshyvanka'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'vyshyvanka'
+      }
     </script>
   </head>
   <body>

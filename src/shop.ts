@@ -1,7 +1,8 @@
 // Каталог, налаштування магазину й оформлення замовлення.
 // Дані беруться зі Google Таблиці через Google Apps Script (apps-script/Code.gs):
 //   GET  <apiUrl>?action=catalog → { ok, settings, products }
-//   POST <apiUrl> (text/plain, JSON) → оформлення замовлення, лист власнику
+//   POST <apiUrl> (text/plain, JSON) → оформлення замовлення, лист власнику;
+//        для безкоштовних товарів у відповіді є посилання на файл (download)
 // Якщо apiUrl у content/shop.json порожній, показується демо-каталог.
 import { useSyncExternalStore } from 'react'
 import config from '../content/shop.json'
@@ -178,7 +179,7 @@ export interface OrderInput {
 export interface OrderResult {
   number: string
   total: number
-  items: { id: string; title: string; price: number }[]
+  items: { id: string; title: string; price: number; /** Посилання на файл безкоштовного товару */ download?: string }[]
 }
 
 export class OrderError extends Error {
@@ -213,7 +214,12 @@ export async function submitOrder(input: OrderInput, catalog: Catalog): Promise<
   return {
     number: str(json.number),
     total: num(json.total) || 0,
-    items: Array.isArray(json.items) ? json.items.map((i: any) => ({ id: str(i.id), title: str(i.title), price: num(i.price) || 0 })) : [],
+    items: Array.isArray(json.items)
+      ? json.items.map((i: any) => {
+          const download = str(i.download)
+          return { id: str(i.id), title: str(i.title), price: num(i.price) || 0, ...(/^https?:\/\//.test(download) ? { download } : {}) }
+        })
+      : [],
   }
 }
 

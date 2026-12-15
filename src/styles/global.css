@@ -328,3 +328,8 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); font-weight: v
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 @media (max-width: 560px) { .cartitem { grid-template-columns: 56px minmax(0, 1fr) auto; } .cartitem__remove { grid-column: 3; grid-row: 1; } .cartitem__price { grid-column: 2; } .cartitem__img { width: 56px; height: 42px; } }
 .product__media .pimg { position: absolute; inset: 0; }
+
+/* Безкоштовні матеріали на сторінці «Замовлення прийнято» */
+.downloads__list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.downloads__item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.downloads__title { font-weight: 600; }

@@ -14,7 +14,7 @@ export const groupNames: Record<Theme['group'], string> = {
   classic: 'Класичні',
 }
 
-// Порядок тут = порядок у списку тем. Типова тема — «Папір».
+// Порядок тут = порядок у списку тем. Типова тема — «Вишиванка».
 export const themes: Theme[] = [
   { id: 'anime', name: 'Аніме', description: 'Пастельні кольори, зірочки, круглі форми', group: 'bold', swatch: 'linear-gradient(135deg, #ff8fc7, #8ec5ff)',
     fonts: 'https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Nunito:wght@400;700&display=swap' },
@@ -39,7 +39,7 @@ export const themes: Theme[] = [
 ]
 
 export const DEFAULT_THEME = 'vyshyvanka'
-export const THEME_STORAGE_KEY = 'career-theme'
+export const THEME_STORAGE_KEY = 'shop-theme' // той самий ключ читає index.html
 
 /** Підключити шрифти теми (один раз) */
 export function loadThemeFonts(id: string) {

@@ -35,6 +35,7 @@ export default function CartPage() {
   const missing = ids.filter((id) => !products.some((p) => p.id === id))
   const currency = catalog?.settings.currency ?? 'грн'
   const total = items.reduce((a, p) => a + p.price, 0)
+  const allFree = items.length > 0 && total === 0
   const catalogSection = site.sections.find((s) => s.type === 'catalog')
 
   // Товари, яких уже немає в каталозі, мовчки прибираємо з кошика й попереджаємо про це
@@ -140,7 +141,13 @@ export default function CartPage() {
 
           <form className="checkout__form" onSubmit={onSubmit} noValidate>
             <h2 className="checkout__title">Оформлення замовлення</h2>
-            <p className="muted">Оплата не потрібна зараз: після замовлення ми надішлемо на ваш e-mail реквізити.</p>
+            <p className="muted">
+              {allFree
+                ? 'Матеріали безкоштовні: одразу після оформлення почнеться їх завантаження, а посилання ми також надішлемо на ваш e-mail.'
+                : items.some((p) => p.price === 0)
+                  ? 'Безкоштовні матеріали почнуть завантажуватися одразу після оформлення. За платні оплата не потрібна зараз: ми надішлемо на ваш e-mail реквізити.'
+                  : 'Оплата не потрібна зараз: після замовлення ми надішлемо на ваш e-mail реквізити.'}
+            </p>
 
             <label className="label" htmlFor="email">
               E-mail <span className="req">*</span>
@@ -186,7 +193,7 @@ export default function CartPage() {
             )}
 
             <button type="submit" className="btn btn--dark btn--button btn--wide" disabled={sending || !catalog?.settings.ordersEnabled}>
-              {sending ? 'Надсилаємо…' : `Оформити замовлення · ${formatPrice(total, currency)}`}
+              {sending ? 'Надсилаємо…' : allFree ? 'Отримати безкоштовно' : `Оформити замовлення · ${formatPrice(total, currency)}`}
             </button>
           </form>
         </div>
