@@ -179,6 +179,8 @@ export interface OrderInput {
 export interface OrderResult {
   number: string
   total: number
+  /** E-mail власника з таблиці (ключ email_власника) */
+  ownerEmail?: string
   items: { id: string; title: string; price: number; /** Посилання на файл безкоштовного товару */ download?: string }[]
 }
 
@@ -211,9 +213,11 @@ export async function submitOrder(input: OrderInput, catalog: Catalog): Promise<
     throw new OrderError('Не вдалося зв’язатися із сервером.', 'network')
   }
   if (!json?.ok) throw new OrderError(str(json?.message) || 'Не вдалося оформити замовлення.', str(json?.error) || 'unknown', list(json?.missing))
+  const ownerEmail = str(json.ownerEmail)
   return {
     number: str(json.number),
     total: num(json.total) || 0,
+    ...(ownerEmail.includes('@') ? { ownerEmail } : {}),
     items: Array.isArray(json.items)
       ? json.items.map((i: any) => {
           const download = str(i.download)

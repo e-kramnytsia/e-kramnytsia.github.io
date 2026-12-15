@@ -54,6 +54,13 @@ export default function OrderDonePage() {
   const after = catalog?.settings.afterOrder
   const hasDirect = downloads.some((d) => d.link.direct)
   const needsMail = paid.length > 0 || freeWithoutFile.length > 0
+  // Адреса для зв'язку: email_власника з таблиці, а якщо її немає — e-mail для зв'язку з налаштувань
+  const ownerEmail = order.ownerEmail || catalog?.settings.contactEmail || ''
+  const ownerLink = ownerEmail ? (
+    <>
+      {' '}на адресу <a href={`mailto:${ownerEmail}`}><strong>{ownerEmail}</strong></a>
+    </>
+  ) : null
 
   return (
     <section className="container block article">
@@ -100,13 +107,12 @@ export default function OrderDonePage() {
           {paid.length > 0 ? (
             <p>
               <strong>Що далі:</strong> ми надішлемо реквізити для оплати{downloads.length > 0 ? ' платних товарів' : ''} на <strong>{order.email}</strong>. Перевірте також папку «Спам».
-              Після оплати надішліть у відповідь на цей лист скріншот або квитанцію, і ми відправимо вам товар. Якщо лист вам не надійшов, надішліть лист на
-              адресу <strong>axel.zel.eve@gmail.com</strong>, в темі вкажіть "Замовлення", в листі вкажіть назву товару та адресу, на яку надіслати товар або реквізити для оплати, якщо товар не безкоштовний.
+              Після оплати надішліть у відповідь на цей лист скріншот або квитанцію, і ми відправимо вам товар. Якщо лист вам не надійшов, надішліть нам лист{ownerLink}, в темі вкажіть "Замовлення", в листі вкажіть назву товару та адресу, на яку надіслати товар або реквізити для оплати, якщо товар не безкоштовний.
             </p>
           ) : freeWithoutFile.length > 0 ? (
             <p>
               <strong>Що далі:</strong> ми надішлемо матеріали на <strong>{order.email}</strong>. Перевірте також папку «Спам». Якщо лист вам не надійшов,
-              напишіть на адресу <strong>axel.zel.eve@gmail.com</strong>, в темі вкажіть "Замовлення", а в листі назву матеріалу.
+              напишіть нам{ownerLink}, в темі вкажіть "Замовлення", а в листі назву матеріалу.
             </p>
           ) : null}
           {after && <p style={{ whiteSpace: 'pre-line' }}>{after}</p>}
