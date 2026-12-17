@@ -8,6 +8,7 @@ import { useSyncExternalStore } from 'react'
 import config from '../content/shop.json'
 import demo from '../content/demo-catalog.json'
 import { site } from './site'
+import { parseTags, type Tag } from './tags'
 
 export interface Product {
   id: string
@@ -21,8 +22,12 @@ export interface Product {
   version?: string
   images: string[]
   demo?: string
-  badge?: string
-  order: number
+  /** Мітки зі стовпця «Мітка» (через кому чи крапку з комою) */
+  tags: Tag[]
+  /** Число зі стовпця «Порядок»: такі товари закріплені вгорі */
+  order?: number
+  /** Номер рядка в таблиці: що нижче рядок (новіший товар), то вище на сайті */
+  row: number
 }
 
 export interface ShopSettings {
@@ -53,6 +58,19 @@ const num = (v: unknown) => {
 const list = (v: unknown): string[] =>
   Array.isArray(v) ? v.map(str).filter(Boolean) : str(v).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean)
 
+/**
+ * Типовий порядок товарів: спершу закріплені числом у стовпці «Порядок» (менше — вище),
+ * далі всі інші від нових до старих — новий товар, доданий у нижній рядок таблиці, стоїть першим.
+ */
+export function byDefault(a: Product, b: Product): number {
+  if (a.order !== undefined || b.order !== undefined) {
+    if (a.order === undefined) return 1
+    if (b.order === undefined) return -1
+    if (a.order !== b.order) return a.order - b.order
+  }
+  return b.row - a.row
+}
+
 // Відповідь сервера не вважаємо надійною: повертаємо лише коректні поля
 function normalize(raw: any, isDemo: boolean): Catalog {
   const s = raw?.settings ?? {}
@@ -67,13 +85,16 @@ function normalize(raw: any, isDemo: boolean): Catalog {
     ordersEnabled: s.ordersEnabled !== false,
     currency: str(s.currency) || 'грн',
   }
-  const products: Product[] = (Array.isArray(raw?.products) ? raw.products : [])
+  const items: any[] = Array.isArray(raw?.products) ? raw.products : []
+  const products: Product[] = items
     .map((p: any, i: number): Product | null => {
       const id = str(p?.id)
       const title = str(p?.title)
       const price = num(p?.price)
       if (!id || !title || !(price >= 0)) return null
       const old = num(p?.oldPrice)
+      const order = num(p?.order)
+      const row = num(p?.row)
       return {
         id,
         title,
@@ -86,18 +107,21 @@ function normalize(raw: any, isDemo: boolean): Catalog {
         version: str(p?.version) || undefined,
         images: list(p?.images),
         demo: str(p?.demo) || undefined,
-        badge: str(p?.badge) || undefined,
-        order: Number.isFinite(num(p?.order)) ? num(p?.order) : 1000 + i,
+        // Нова версія скрипту віддає масив tags, старіша — рядок badge
+        tags: parseTags(Array.isArray(p?.tags) ? p.tags : str(p?.badge)),
+        // Старий скрипт ставив 1000+рядок, якщо «Порядок» порожній: таке число не вважаємо закріпленням
+        order: Number.isFinite(order) && order < 1000 ? order : undefined,
+        row: Number.isFinite(row) ? row : i,
       }
     })
     .filter((p: Product | null): p is Product => !!p)
-    .sort((a: Product, b: Product) => a.order - b.order)
+    .sort(byDefault)
   return { products, settings, demo: isDemo }
 }
 
 // ───────── Сховище каталогу (спільне для всіх сторінок) ─────────
 
-const CACHE_KEY = 'shop-catalog'
+const CACHE_KEY = 'shop-catalog-v5'
 const FRESH_MS = 2 * 60 * 1000
 
 interface State {

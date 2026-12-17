@@ -5,9 +5,89 @@
     "afterOrder": "Це демонстраційне замовлення: лист нікуди не надсилався. Підключіть таблицю й скрипт (docs/ТАБЛИЦЯ.md), і тут з'явиться ваш текст."
   },
   "products": [
-    { "id": "demo-konspekty", "title": "Набір конспектів уроків (приклад)", "category": "Методичні розробки", "price": 150, "oldPrice": 200, "short": "Приклад картки методичної розробки.", "description": "Це демонстраційний товар.\n\nУ вашій таблиці тут буде повний опис.\n- можна робити списки\n- і додавати посилання https://example.com", "platforms": ["PDF", "DOCX"], "images": [], "badge": "Новинка", "order": 1 },
-    { "id": "demo-program", "title": "Програма для ПК (приклад)", "category": "Програми для ПК", "price": 300, "short": "Приклад програмного продукту для Windows і macOS.", "description": "Демонстраційний товар.", "platforms": ["Windows", "macOS"], "version": "1.0", "images": [], "order": 2 },
-    { "id": "demo-chrome", "title": "Розширення для Chrome (приклад)", "category": "Розширення Chrome", "price": 99, "short": "Приклад розширення для браузера.", "description": "Демонстраційний товар.", "platforms": ["Chrome"], "images": [], "order": 3 },
-    { "id": "demo-web", "title": "Веб-застосунок (приклад)", "category": "Веб-застосунки", "price": 0, "short": "Безкоштовний приклад із демо-посиланням.", "description": "Демонстраційний товар.", "platforms": ["Web"], "demo": "https://example.com", "images": [], "order": 4 }
+    {
+      "id": "demo-konspekty",
+      "title": "Набір конспектів уроків (приклад)",
+      "category": "Методичні розробки",
+      "price": 150,
+      "oldPrice": 200,
+      "short": "Приклад картки методичної розробки.",
+      "description": "Це демонстраційний товар.\n\nУ вашій таблиці тут буде повний опис.\n- можна робити списки\n- і додавати посилання https://example.com",
+      "platforms": [
+        "PDF",
+        "DOCX"
+      ],
+      "images": [],
+      "badge": "5 клас; 6 клас; Інформатика"
+    },
+    {
+      "id": "demo-program",
+      "title": "Програма для ПК (приклад)",
+      "category": "Програми для ПК",
+      "price": 300,
+      "short": "Приклад програмного продукту для Windows і macOS.",
+      "description": "Демонстраційний товар.",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "version": "1.0",
+      "images": [],
+      "badge": "Хіт; 7клас; 8 клас; Фізика"
+    },
+    {
+      "id": "demo-chrome",
+      "title": "Розширення для Chrome (приклад)",
+      "category": "Розширення Chrome",
+      "price": 99,
+      "short": "Приклад розширення для браузера.",
+      "description": "Демонстраційний товар.",
+      "platforms": [
+        "Chrome"
+      ],
+      "images": [],
+      "badge": "-20%; Інформатика"
+    },
+    {
+      "id": "demo-web",
+      "title": "Веб-застосунок (приклад)",
+      "category": "Веб-застосунки",
+      "price": 0,
+      "short": "Безкоштовний приклад із демо-посиланням.",
+      "description": "Демонстраційний товар.",
+      "platforms": [
+        "Web"
+      ],
+      "demo": "https://example.com",
+      "images": [],
+      "badge": "9 клас; Фізика; Безкоштовно"
+    },
+    {
+      "id": "demo-fizyka-7",
+      "title": "Робочі аркуші з фізики, 7 клас (приклад)",
+      "category": "Методичні розробки",
+      "price": 120,
+      "short": "Новий товар: доданий у нижній рядок таблиці, тому стоїть першим.",
+      "description": "Демонстраційний товар.",
+      "platforms": [
+        "PDF"
+      ],
+      "images": [],
+      "badge": "Новинка; 7 клас; Фізика"
+    },
+    {
+      "id": "demo-inf-8",
+      "title": "Проєкти Scratch для 8 класу (приклад)",
+      "category": "Методичні розробки",
+      "price": 180,
+      "short": "Найновіший демо-товар.",
+      "description": "Демонстраційний товар.",
+      "platforms": [
+        "PDF",
+        "SB3"
+      ],
+      "images": [],
+      "badge": "Новинка, 8 клас, Інформатика"
+    }
   ]
 }

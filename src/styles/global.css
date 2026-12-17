@@ -341,3 +341,56 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); font-weight: v
 .order-table th, .order-table td { border: 1px solid var(--color-border); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
 .order-table th { background: var(--notice-bg); }
 .order-table__price { text-align: right; white-space: nowrap; }
+
+/* ───────── Мітки товарів (класи, предмети, статуси) ───────── */
+.taglist { list-style: none; display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.1rem 0 0.2rem; padding: 0; }
+.tag {
+  --tag-h: 220;
+  --tag-c: hsl(var(--tag-h) 85% 52%);
+  display: inline-flex; align-items: center; gap: 0.15rem;
+  padding: 0.15rem 0.65rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--tag-c) 14%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--tag-c) 40%, var(--color-surface));
+  color: color-mix(in srgb, hsl(var(--tag-h) 80% 32%) 75%, var(--color-text));
+  font-size: 0.8rem; font-weight: 700; line-height: 1.5; text-decoration: none; white-space: nowrap;
+  transition: transform 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+a.tag:hover, button.tag:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--tag-c) 26%, var(--color-surface)); box-shadow: 0 4px 10px color-mix(in srgb, var(--tag-c) 30%, transparent); }
+.tag--grade { background: linear-gradient(135deg, hsl(var(--tag-h) 80% 47%), hsl(calc(var(--tag-h) + 35) 85% 42%)); border-color: transparent; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2); }
+a.tag--grade:hover { background: linear-gradient(135deg, hsl(var(--tag-h) 80% 40%), hsl(calc(var(--tag-h) + 35) 85% 36%)); }
+.tag--status { --tag-c: #ff7a00; --tag-h: 28; }
+
+/* Наліпки на фото: «Новинка», «Хіт», «-20%», «Безкоштовно» */
+.badges { position: absolute; top: 0.7rem; left: 0.7rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; z-index: 1; }
+.badges--inline { position: static; flex-direction: row; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.badges .product__badge { position: static; }
+.product__badge--new { background: linear-gradient(135deg, #ffd60a, #ff9f1c); color: #3a2300; box-shadow: 0 4px 12px rgba(255, 159, 28, 0.4); }
+.product__badge--hit { background: linear-gradient(135deg, #ff3d7f, #ff7a00); color: #fff; box-shadow: 0 4px 12px rgba(255, 61, 127, 0.4); }
+.product__badge--sale { background: linear-gradient(135deg, #e11d48, #9333ea); color: #fff; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.4); }
+.product__badge--free { background: linear-gradient(135deg, #10b981, #06b6d4); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+.product__badge--new::before { content: '✨ '; }
+.product__badge--hit::before { content: '🔥 '; }
+
+/* Ряд міток-фільтрів (головна й каталог) */
+.tagbar { display: grid; gap: 0.7rem; }
+.tagbar--home { padding: 1.4rem 1.5rem; margin-top: 2rem; border-radius: var(--radius); background: var(--color-surface); border: var(--bw, 1px) solid var(--color-border); box-shadow: var(--card-shadow, var(--shadow)); }
+.tagbar--home .tagbar__title { margin: 0 0 0.2rem; }
+.tagbar--filter { margin: 0.5rem 0 1rem; padding: 0.9rem 1rem; border-radius: var(--radius); background: var(--notice-bg); }
+.tagbar__row { display: flex; align-items: center; gap: 0.6rem 1rem; flex-wrap: wrap; }
+.tagbar__label { min-width: 7.5rem; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.tagbar__list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; }
+.tagbar__chip { font: inherit; font-size: 0.92rem; padding: 0.35rem 0.9rem; cursor: pointer; }
+.tagbar__chip.tag--grade { flex-direction: column; justify-content: center; gap: 0; width: 3.4rem; height: 3.4rem; padding: 0; border-radius: 16px; line-height: 1; box-shadow: 0 4px 0 hsl(var(--tag-h) 70% 30%); }
+.tagbar__chip.tag--grade:hover { transform: translateY(-2px); box-shadow: 0 6px 0 hsl(var(--tag-h) 70% 30%); }
+.tagbar__num { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 900; }
+.tagbar__unit { font-size: 0.62rem; font-weight: 700; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.04em; }
+.tagbar__count { font-size: 0.72rem; font-weight: 700; padding: 0 0.4rem; border-radius: 999px; background: color-mix(in srgb, var(--tag-c) 22%, transparent); }
+.tagbar__chip.is-on { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.tagbar__chip.tag--topic.is-on, .tagbar__chip.tag--status.is-on { background: var(--tag-c); color: #fff; border-color: var(--tag-c); }
+.tagbar__chip:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.tagbar__clear { justify-self: start; border: 0; background: none; padding: 0.2rem 0; font: inherit; font-size: 0.88rem; font-weight: 700; color: var(--color-primary); cursor: pointer; text-decoration: underline; }
+@media (max-width: 640px) {
+  .tagbar__label { min-width: 100%; }
+  .tagbar__list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.4rem; scroll-snap-type: x proximity; width: 100%; }
+  .tagbar__list > li { scroll-snap-align: start; flex: none; }
+}

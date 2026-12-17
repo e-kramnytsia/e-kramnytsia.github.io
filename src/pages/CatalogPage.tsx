@@ -3,11 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../shop'
 import { site } from '../site'
+import TagBar from '../components/TagBar'
+import { matchTags, tagsFromParams, type Tag } from '../tags'
 
 type Sort = '' | 'price-asc' | 'price-desc' | 'title'
 
 const SORTS: [Sort, string][] = [
-  ['', 'За замовчуванням'],
+  ['', 'Спочатку нові'],
   ['price-asc', 'Спочатку дешевші'],
   ['price-desc', 'Спочатку дорожчі'],
   ['title', 'За назвою'],
@@ -27,12 +29,28 @@ export default function CatalogPage({ title, text, icon }: Props) {
   const platform = params.get('platform') ?? ''
   const sort = (params.get('sort') ?? '') as Sort
   const products = catalog?.products ?? []
+  const tagKey = params.getAll('tag').join('|')
+  const selectedTags = useMemo(() => tagsFromParams(params), [tagKey])
 
   // Умови фільтра зберігаються в адресі: працюють «Назад» і поширення посилання
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
+    setParams(next, { replace: true })
+  }
+
+  // Мітки: можна обрати кілька (?tag=7 клас&tag=Фізика)
+  const toggleTag = (t: Tag) => {
+    const next = new URLSearchParams(params)
+    const rest = selectedTags.filter((x) => x.key !== t.key)
+    next.delete('tag')
+    ;(rest.length === selectedTags.length ? [...rest, t] : rest).forEach((x) => next.append('tag', x.label))
+    setParams(next, { replace: true })
+  }
+  const clearTags = () => {
+    const next = new URLSearchParams(params)
+    next.delete('tag')
     setParams(next, { replace: true })
   }
 
@@ -49,13 +67,14 @@ export default function CatalogPage({ title, text, icon }: Props) {
       (p) =>
         (!cat || p.category === cat) &&
         (!platform || p.platforms.includes(platform)) &&
-        (!needle || `${p.title} ${p.short} ${p.description} ${p.category}`.toLowerCase().includes(needle)),
+        matchTags(p.tags, selectedTags) &&
+        (!needle || `${p.title} ${p.short} ${p.description} ${p.category} ${p.tags.map((t) => t.label).join(' ')}`.toLowerCase().includes(needle)),
     )
     if (sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price)
     if (sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price)
     if (sort === 'title') list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'uk'))
     return list
-  }, [products, q, cat, platform, sort])
+  }, [products, q, cat, platform, sort, selectedTags])
 
   return (
     <section className="container block">
@@ -92,6 +111,8 @@ export default function CatalogPage({ title, text, icon }: Props) {
           ))}
         </select>
       </div>
+
+      <TagBar products={products} selected={selectedTags} onToggle={toggleTag} onClear={clearTags} />
 
       {categories.length > 1 && (
         <div className="chips" role="group" aria-label="Категорії">

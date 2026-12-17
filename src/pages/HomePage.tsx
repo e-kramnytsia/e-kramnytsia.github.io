@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { site } from '../site'
 import { useCatalog } from '../shop'
 import ProductCard from '../components/ProductCard'
+import TagBar from '../components/TagBar'
 
 export default function HomePage() {
   const { catalog, loading, error } = useCatalog()
@@ -34,6 +35,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      {catalogSection && <TagBar products={products} />}
+
       {cats.length > 0 && catalogSection && (
         <section className="container block">
           <h2 className="block__title">Категорії</h2>
@@ -51,7 +54,7 @@ export default function HomePage() {
       )}
 
       <section className="container block">
-        <h2 className="block__title">Нове в каталозі</h2>
+        <h2 className="block__title">Нові надходження</h2>
         {loading && !catalog ? (
           <p className="notice">Завантаження каталогу…</p>
         ) : error ? (
@@ -61,7 +64,7 @@ export default function HomePage() {
         ) : (
           <>
             <div className="products">
-              {products.slice(0, 6).map((p) => (
+              {products.slice(0, 9).map((p) => (
                 <ProductCard key={p.id} product={p} currency={catalog!.settings.currency} ordersEnabled={catalog!.settings.ordersEnabled} />
               ))}
             </div>

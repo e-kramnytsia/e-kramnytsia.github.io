@@ -467,15 +467,23 @@ function readProducts_(withPrivate) {
       version: String(get(row, 'version') || '').trim(),
       images: String(get(row, 'images') || '').split(/[\s,;]+/).filter(function (u) { return /^https?:\/\//.test(u); }),
       demo: String(get(row, 'demo') || '').trim(),
-      badge: String(get(row, 'badge') || '').trim(),
+      // Мітки через кому або крапку з комою: «Новинка; 7 клас; Фізика»
+      tags: String(get(row, 'badge') || '').split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(String),
       order: num_(get(row, 'order')),
+      row: r + 1, // номер рядка: що нижче, то новіший товар
     };
-    if (!isFinite(p.order)) p.order = 1000 + r;
+    if (!isFinite(p.order)) delete p.order;
     if (!isFinite(p.oldPrice)) delete p.oldPrice;
     if (withPrivate) p.file = String(get(row, 'file') || '').trim();
     out.push(p);
   }
-  out.sort(function (a, b) { return a.order - b.order; });
+  // Спершу закріплені числом у «Порядок», далі від нових (нижніх рядків) до старих
+  out.sort(function (a, b) {
+    var ao = a.order !== undefined, bo = b.order !== undefined;
+    if (ao && bo && a.order !== b.order) return a.order - b.order;
+    if (ao !== bo) return ao ? -1 : 1;
+    return b.row - a.row;
+  });
   return out;
 }
 
