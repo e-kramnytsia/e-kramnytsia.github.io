@@ -181,6 +181,10 @@ export interface OrderResult {
   total: number
   /** E-mail власника з таблиці (ключ email_власника) */
   ownerEmail?: string
+  /** Текст для покупця з шаблону в таблиці; між частинами вставляється таблиця замовлення */
+  message?: string[]
+  /** Чи вдалося надіслати покупцю лист */
+  buyerMailSent?: boolean
   items: { id: string; title: string; price: number; /** Посилання на файл безкоштовного товару */ download?: string }[]
 }
 
@@ -218,6 +222,8 @@ export async function submitOrder(input: OrderInput, catalog: Catalog): Promise<
     number: str(json.number),
     total: num(json.total) || 0,
     ...(ownerEmail.includes('@') ? { ownerEmail } : {}),
+    ...(Array.isArray(json.message) && json.message.length ? { message: json.message.map((t: unknown) => (typeof t === 'string' ? t : '')) } : {}),
+    ...(typeof json.buyerMailSent === 'boolean' ? { buyerMailSent: json.buyerMailSent } : {}),
     items: Array.isArray(json.items)
       ? json.items.map((i: any) => {
           const download = str(i.download)

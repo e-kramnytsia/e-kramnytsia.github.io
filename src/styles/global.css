@@ -333,3 +333,11 @@ h1, h2, h3 { line-height: 1.25; font-family: var(--font-heading); font-weight: v
 .downloads__list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
 .downloads__item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .downloads__title { font-weight: 600; }
+
+/* Повідомлення з шаблону («лист_покупцю») на сторінці «Замовлення прийнято» */
+.order-message__text { white-space: pre-line; }
+.order-table__wrap { overflow-x: auto; margin: 0.75rem 0; }
+.order-table { border-collapse: collapse; width: 100%; background: var(--color-surface); }
+.order-table th, .order-table td { border: 1px solid var(--color-border); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+.order-table th { background: var(--notice-bg); }
+.order-table__price { text-align: right; white-space: nowrap; }

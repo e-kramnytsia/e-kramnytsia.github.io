@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { formatPrice, useCatalog, type OrderResult } from '../shop'
 import { site } from '../site'
@@ -12,6 +12,49 @@ function lastOrder(): (OrderResult & { email: string }) | null {
   } catch {
     return null
   }
+}
+
+type Order = OrderResult & { email: string }
+
+/** Таблиця замовлення, яка вставляється на місце {товари} у шаблоні */
+function OrderTable({ order, currency }: { order: Order; currency: string }) {
+  return (
+    <div className="order-table__wrap">
+      <table className="order-table">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Товар</th>
+            <th>Ціна</th>
+            <th>Файл для видачі</th>
+          </tr>
+        </thead>
+        <tbody>
+          {order.items.map((i, n) => {
+            const link = i.download ? toDownloadLink(i.download) : null
+            return (
+              <tr key={i.id}>
+                <td>{n + 1}</td>
+                <td>{i.title}</td>
+                <td className="order-table__price">{formatPrice(i.price, currency)}</td>
+                <td>
+                  {link ? (
+                    <a href={link.url} target="_blank" rel="noopener noreferrer">
+                      {link.direct ? 'Завантажити' : 'Відкрити'}
+                    </a>
+                  ) : i.price > 0 ? (
+                    'після оплати'
+                  ) : (
+                    'надішлемо листом'
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
 }
 
 export default function OrderDonePage() {
@@ -68,6 +111,21 @@ export default function OrderDonePage() {
       <p className="lead">
         Номер замовлення: <strong>{order.number}</strong>
       </p>
+      {order.message ? (
+        <div className="notice order-message">
+          {order.message.map((part, idx) => (
+            <Fragment key={idx}>
+              {idx > 0 && <OrderTable order={order} currency={currency} />}
+              {part.trim() && <p className="order-message__text">{part.replace(/^\n+|\n+$/g, '')}</p>}
+            </Fragment>
+          ))}
+          <p className="muted">
+            {order.buyerMailSent === false
+              ? 'Лист із цією інформацією надіслати не вдалося: збережіть або сфотографуйте цю сторінку.'
+              : <>Цю саму інформацію ми надіслали на <strong>{order.email}</strong>. Перевірте також папку «Спам».</>}
+          </p>
+        </div>
+      ) : (<>
       <ul className="cartlist cartlist--plain">
         {order.items.map((i) => (
           <li key={i.id} className="cartitem cartitem--simple">
@@ -79,6 +137,7 @@ export default function OrderDonePage() {
       <p className="cart-total">
         Разом: <strong>{formatPrice(order.total, currency)}</strong>
       </p>
+      </>)}
 
       {downloads.length > 0 && (
         <div className="notice downloads">
@@ -102,9 +161,9 @@ export default function OrderDonePage() {
         </div>
       )}
 
-      {(needsMail || after) && (
+      {((needsMail && !order.message) || after) && (
         <div className="notice">
-          {paid.length > 0 ? (
+          {order.message ? null : paid.length > 0 ? (
             <p>
               <strong>Що далі:</strong> ми надішлемо реквізити для оплати{downloads.length > 0 ? ' платних товарів' : ''} на <strong>{order.email}</strong>. Перевірте також папку «Спам».
               Після оплати надішліть у відповідь на цей лист скріншот або квитанцію, і ми відправимо вам товар. Якщо лист вам не надійшов, надішліть нам лист{ownerLink}, в темі вкажіть "Замовлення", в листі вкажіть назву товару та адресу, на яку надіслати товар або реквізити для оплати, якщо товар не безкоштовний.

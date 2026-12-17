@@ -129,15 +129,22 @@ function placeOrder_(data) {
     return fail_('mail', 'Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам листом.');
   }
 
-  // Безкоштовні матеріали видаємо одразу: сайт отримує посилання й запускає завантаження,
-  // а покупцю ще й приходить лист із цими посиланнями (щоб не загубилися).
-  var freebies = items.filter(function (p) { return p.price === 0 && /^https?:\/\//.test(p.file || ''); });
-  if (freebies.length) {
-    try {
-      sendBuyerFreeMail_(email, owner, settings, number, freebies);
-    } catch (err) {
-      // Не критично: посилання покупець уже отримав на сайті
-    }
+  // Лист покупцю й текст для сторінки «Дякуємо» будуються з одного шаблону
+  // (ключ лист_покупцю або лист_безкоштовно на аркуші «Налаштування»).
+  var order = { number: number, email: email, phone: phone, comment: comment, items: items, total: total };
+  var msg = buyerMessage_(settings, order);
+  var buyerMailSent = true;
+  try {
+    MailApp.sendEmail({
+      to: email,
+      replyTo: owner,
+      subject: msg.subject,
+      body: msg.text,
+      htmlBody: msg.html,
+      name: settings['назва_магазину'] || 'Магазин',
+    });
+  } catch (err) {
+    buyerMailSent = false; // Не критично: покупець бачить ту саму інформацію на сайті
   }
 
   return {
@@ -147,6 +154,9 @@ function placeOrder_(data) {
     // Адреса власника (ключ email_власника в «Налаштуваннях») для тексту «Що далі».
     // Віддається лише після оформлення замовлення, а не в публічному каталозі.
     ownerEmail: owner,
+    // Текст із шаблону, розбитий на частини: між ними сайт вставляє таблицю замовлення
+    message: msg.parts,
+    buyerMailSent: buyerMailSent,
     items: items.map(function (p) {
       var item = { id: p.id, title: p.title, price: p.price };
       if (p.price === 0 && /^https?:\/\//.test(p.file || '')) item.download = p.file;
@@ -155,29 +165,83 @@ function placeOrder_(data) {
   };
 }
 
-/** Лист покупцю з посиланнями на безкоштовні матеріали. */
-function sendBuyerFreeMail_(email, owner, settings, number, freebies) {
-  var shop = settings['назва_магазину'] || 'Магазин';
-  var text =
-    'Дякуємо за замовлення № ' + number + '!\n\n' +
-    'Ваші безкоштовні матеріали:\n' +
-    freebies.map(function (p, i) { return (i + 1) + '. ' + p.title + '\n   ' + p.file; }).join('\n') +
-    '\n\nЯкщо посилання не відкривається, просто дайте відповідь на цей лист.';
-  var html =
-    '<h2>Дякуємо за замовлення № ' + esc_(number) + '!</h2>' +
-    '<p>Ваші безкоштовні матеріали:</p><ol>' +
-    freebies.map(function (p) {
-      return '<li><b>' + esc_(p.title) + '</b><br><a href="' + esc_(p.file) + '">Завантажити</a></li>';
-    }).join('') +
-    '</ol><p>Якщо посилання не відкривається, просто дайте відповідь на цей лист.</p>';
-  MailApp.sendEmail({
-    to: email,
-    replyTo: owner,
-    subject: shop + ': ваші матеріали (замовлення № ' + number + ')',
-    body: text,
-    htmlBody: html,
-    name: shop,
-  });
+// ───────────────────────── Лист і повідомлення покупцю ─────────────────────────
+
+var TABLE_MARK_ = '{товари}';
+
+var DEFAULT_BUYER_TEMPLATE_ =
+  'Замовлення № {номер}\n' +
+  'E-mail покупця: {email}\n' +
+  'Телефон: {телефон}\n' +
+  'Коментар: {коментар}\n\n' +
+  '{товари}\n\n' +
+  'РАЗОМ ДО СПЛАТИ: {сума}\n\n' +
+  'Що треба зробити:\n' +
+  '1. Перерахуйте потрібну суму ({сума}) на картку {картка} (отримувач: {отримувач}).\n' +
+  '2. У відповіді на цей лист надішліть скриншот або квитанцію про оплату.\n\n' +
+  'Після перевірки оплати я надішлю Вам на електронну пошту ваше замовлення.\n' +
+  'Якщо виникнуть запитання — пишіть, із задоволенням допоможу.';
+
+var DEFAULT_FREE_TEMPLATE_ =
+  'Замовлення № {номер}\n' +
+  'E-mail покупця: {email}\n\n' +
+  '{товари}\n\n' +
+  'Матеріали безкоштовні: завантажте їх за посиланнями в таблиці.\n' +
+  'Якщо виникнуть запитання — пишіть, із задоволенням допоможу.';
+
+/**
+ * Текст для покупця з шаблону на аркуші «Налаштування».
+ * У шаблоні можна писати {номер}, {email}, {телефон}, {коментар}, {товари} (таблиця), {сума},
+ * а також {будь-який_ключ} з аркуша «Налаштування», наприклад {картка}, {отримувач}, {банк}.
+ */
+function buyerMessage_(settings, o) {
+  var free = o.total === 0;
+  var tpl = (free && settings['лист_безкоштовно']) || settings['лист_покупцю'] || (free ? DEFAULT_FREE_TEMPLATE_ : DEFAULT_BUYER_TEMPLATE_);
+  var vars = {
+    'номер': o.number,
+    'email': o.email,
+    'телефон': o.phone || '—',
+    'коментар': o.comment || '—',
+    'сума': money_(o.total, settings),
+  };
+  var fill = function (str) {
+    return String(str).replace(/\{([^{}\n]{1,60})\}/g, function (all, name) {
+      var key = norm_(name).replace(/ /g, '_');
+      if (key === 'товари') return all;
+      if (Object.prototype.hasOwnProperty.call(vars, key)) return vars[key];
+      if (Object.prototype.hasOwnProperty.call(settings, key)) return settings[key];
+      return all; // невідоме поле лишаємо як є, щоб помилку в шаблоні було видно
+    });
+  };
+  var body = fill(tpl).replace(/\{\s*товари\s*\}/gi, TABLE_MARK_);
+  var parts = body.split(TABLE_MARK_);
+
+  var fileText = function (p) {
+    var auto = p.price === 0 && /^https?:\/\//.test(p.file || '');
+    if (auto) return p.file;
+    return p.price > 0 ? 'після оплати' : 'надішлемо листом';
+  };
+  var tableText = o.items.map(function (p, i) {
+    return (i + 1) + '. ' + p.title + ' — ' + money_(p.price, settings) + ' — ' + fileText(p);
+  }).join('\n');
+  var tableHtml =
+    '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse">' +
+    '<tr><th>№</th><th>Товар</th><th>Ціна</th><th>Файл для видачі</th></tr>' +
+    o.items.map(function (p, i) {
+      var f = fileText(p);
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc_(p.title) + '</td><td style="text-align:right;white-space:nowrap">' +
+        esc_(money_(p.price, settings)) + '</td><td>' +
+        (/^https?:\/\//.test(f) ? '<a href="' + esc_(f) + '">Завантажити</a>' : esc_(f)) + '</td></tr>';
+    }).join('') + '</table>';
+
+  var subjectTpl = settings['тема_листа'] || (settings['назва_магазину'] || 'Магазин') + ': замовлення № {номер}';
+  return {
+    subject: fill(subjectTpl).replace(/\{\s*товари\s*\}/gi, ''),
+    text: parts.join(tableText),
+    html: '<div style="font-size:15px;line-height:1.5">' +
+      parts.map(function (t) { return esc_(t).replace(/\n/g, '<br>'); }).join(tableHtml) + '</div>',
+    parts: parts,
+  };
 }
 
 function sendOwnerMail_(owner, settings, o) {
@@ -202,7 +266,7 @@ function sendOwnerMail_(owner, settings, o) {
     'Товари:\n' + lines.join('\n') + '\n\n' +
     'РАЗОМ ДО СПЛАТИ: ' + money_(o.total, settings) + '\n\n' +
     (o.total > 0
-      ? 'Що далі: натисніть «Відповісти» — лист піде покупцю (' + o.email + '). Надішліть реквізити, після оплати та отримання скріншота надішліть товар.'
+      ? 'Що далі: покупець уже отримав реквізити (шаблон «лист_покупцю»). Коли він надішле скріншот оплати, надішліть товар на ' + o.email + '.'
       : 'Замовлення безкоштовне: якщо у всіх товарів у таблиці вказано «Файл», покупець уже отримав матеріали, нічого робити не треба.');
   var html =
     '<h2>Нове замовлення № ' + esc_(o.number) + '</h2>' +
@@ -213,7 +277,7 @@ function sendOwnerMail_(owner, settings, o) {
     '<tr><th>№</th><th>Товар</th><th>Ціна</th><th>Файл для видачі</th></tr>' + rows.join('') + '</table>' +
     '<p style="font-size:16px"><b>РАЗОМ ДО СПЛАТИ: ' + esc_(money_(o.total, settings)) + '</b></p>' +
     (o.total > 0
-      ? '<p>Що далі: натисніть «Відповісти» — лист піде покупцю. Надішліть реквізити, після оплати й отримання скріншота надішліть товар.</p>'
+      ? '<p>Що далі: покупець уже отримав реквізити (шаблон «лист_покупцю»). Коли він надішле скріншот оплати, натисніть «Відповісти» й надішліть товар.</p>'
       : '<p>Замовлення безкоштовне: якщо у всіх товарів у таблиці вказано «Файл», покупець уже отримав матеріали, нічого робити не треба.</p>');
   MailApp.sendEmail({
     to: owner,
