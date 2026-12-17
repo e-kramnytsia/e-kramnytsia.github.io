@@ -146,6 +146,18 @@ function placeOrder_(data) {
   } catch (err) {
     buyerMailSent = false; // Не критично: покупець бачить ту саму інформацію на сайті
   }
+  if (!msg.fromSheet || msg.unknown.length) {
+    try {
+      MailApp.sendEmail({
+        to: owner,
+        subject: 'Перевірте шаблон листа покупцю (замовлення № ' + number + ')',
+        body: (msg.fromSheet ? '' : 'На аркуші «Налаштування» не знайдено ключ лист_покупцю: покупцю надіслано типовий текст.\n') +
+          (msg.unknown.length ? 'У шаблоні є поля, яких немає на аркуші «Налаштування»: {' + msg.unknown.join('}, {') + '}. Додайте рядки з такими ключами.\n' : '') +
+          '\nПеревірка: Apps Script → функція testBuyerMail → «Виконати».\n\nТекст, який отримав покупець:\n\n' + msg.text,
+        name: settings['назва_магазину'] || 'Магазин',
+      });
+    } catch (err) { /* не критично */ }
+  }
 
   return {
     ok: true,
@@ -216,6 +228,27 @@ function buyerMessage_(settings, o) {
   var body = fill(tpl).replace(/\{\s*товари\s*\}/gi, TABLE_MARK_);
   var parts = body.split(TABLE_MARK_);
 
+  // Текст для сайту: свій шаблон (текст_на_сайті) або той самий текст листа,
+  // де «цей лист» замінено на «лист, який ми надіслали на …».
+  var siteTpl = (free && settings['текст_на_сайті_безкоштовно']) || settings['текст_на_сайті'];
+  var siteBody = siteTpl ? fill(siteTpl).replace(/\{\s*товари\s*\}/gi, TABLE_MARK_) : body;
+  if (!siteTpl) {
+    var mailRef = 'лист, який ми надіслали на ' + o.email;
+    siteBody = siteBody
+      .replace(/відповід[іь]\s+на\s+цей\s+лист(?=(\s*[.,;:!?)])?)/gi, function (m, punct) {
+        return m.replace(/цей\s+лист/i, mailRef + (punct ? '' : ','));
+      })
+      .replace(/(в|у)\s+цьому\s+листі/gi, 'у листі, який ми надіслали на ' + o.email);
+  }
+
+  // Поля з фігурними дужками, яких немає на аркуші «Налаштування»
+  var unknown = [];
+  (tpl + '\n' + (siteTpl || '')).replace(/\{([^{}\n]{1,60})\}/g, function (all, name) {
+    var key = norm_(name).replace(/ /g, '_');
+    if (key !== 'товари' && !vars.hasOwnProperty(key) && !settings.hasOwnProperty(key) && unknown.indexOf(name) < 0) unknown.push(name);
+    return all;
+  });
+
   var fileText = function (p) {
     var auto = p.price === 0 && /^https?:\/\//.test(p.file || '');
     if (auto) return p.file;
@@ -240,8 +273,33 @@ function buyerMessage_(settings, o) {
     text: parts.join(tableText),
     html: '<div style="font-size:15px;line-height:1.5">' +
       parts.map(function (t) { return esc_(t).replace(/\n/g, '<br>'); }).join(tableHtml) + '</div>',
-    parts: parts,
+    parts: siteBody.split(TABLE_MARK_),
+    unknown: unknown,
+    fromSheet: !!(settings['лист_покупцю'] || (free && settings['лист_безкоштовно'])),
   };
+}
+
+/**
+ * ПЕРЕВІРКА ШАБЛОНУ. Відкрийте Apps Script, виберіть угорі функцію testBuyerMail і натисніть «Виконати».
+ * На email_власника прийде приклад листа покупцю, а в «Журналі виконання» буде видно текст листа й сайту.
+ */
+function testBuyerMail() {
+  var settings = readSettings_();
+  var owner = String(settings['email_власника'] || '').trim();
+  var items = readProducts_(true).filter(function (p) { return p.price > 0; }).slice(0, 2);
+  if (!items.length) items = [{ id: 'test', title: 'Тестовий товар', price: 100, file: '' }];
+  var total = 0;
+  items.forEach(function (p) { total += p.price; });
+  var msg = buyerMessage_(settings, { number: 'ТЕСТ-001', email: owner || 'buyer@example.com', phone: '', comment: '', items: items, total: total });
+  Logger.log('Шаблон з таблиці: ' + (msg.fromSheet ? 'так' : 'НІ, ключ лист_покупцю не знайдено — використано типовий текст'));
+  Logger.log('Ключі на аркуші «Налаштування»: ' + Object.keys(settings).join(', '));
+  if (msg.unknown.length) Logger.log('УВАГА: у шаблоні є поля, яких немає на аркуші: {' + msg.unknown.join('}, {') + '}');
+  Logger.log('───── ЛИСТ ─────\n' + msg.text);
+  Logger.log('───── САЙТ ─────\n' + msg.parts.join('[таблиця]'));
+  if (EMAIL_RE.test(owner)) {
+    MailApp.sendEmail({ to: owner, subject: '[ТЕСТ] ' + msg.subject, body: msg.text, htmlBody: msg.html, name: settings['назва_магазину'] || 'Магазин' });
+    Logger.log('Тестовий лист надіслано на ' + owner);
+  }
 }
 
 function sendOwnerMail_(owner, settings, o) {
@@ -325,10 +383,21 @@ function readSettings_() {
   var sheet = ss_().getSheetByName(TAB_SETTINGS);
   var out = {};
   if (!sheet) return out;
-  sheet.getDataRange().getValues().forEach(function (row) {
+  // Рядок із порожнім ключем, але із заповненим значенням, продовжує попереднє значення.
+  // Так шаблон листа можна писати і в одній клітинці, і в кількох рядках стовпця B
+  // (Google Таблиця розбиває вставлений багаторядковий текст на окремі рядки).
+  var last = '';
+  sheet.getDataRange().getDisplayValues().forEach(function (row) {
     var key = norm_(row[0]).replace(/ /g, '_');
-    if (key) out[key] = row[1] == null ? '' : String(row[1]).trim();
+    var val = row[1] == null ? '' : String(row[1]).replace(/\s+$/, '');
+    if (key) {
+      out[key] = val.trim();
+      last = key;
+    } else if (last && row.length > 1) {
+      out[last] += '\n' + val;
+    }
   });
+  Object.keys(out).forEach(function (k) { out[k] = String(out[k]).replace(/\n+$/, ''); });
   return out;
 }
 
