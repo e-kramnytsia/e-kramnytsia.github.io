@@ -198,7 +198,7 @@ var DEFAULT_FREE_TEMPLATE_ =
   'Замовлення № {номер}\n' +
   'E-mail покупця: {email}\n\n' +
   '{товари}\n\n' +
-  'Матеріали безкоштовні: завантажте їх за посиланнями в таблиці.\n' +
+  'Матеріали безкоштовні, оплачувати нічого не потрібно. Завантажити їх можна за посиланнями в таблиці.\n' +
   'Якщо виникнуть запитання — пишіть, із задоволенням допоможу.';
 
 /**
@@ -208,7 +208,9 @@ var DEFAULT_FREE_TEMPLATE_ =
  */
 function buyerMessage_(settings, o) {
   var free = o.total === 0;
-  var tpl = (free && settings['лист_безкоштовно']) || settings['лист_покупцю'] || (free ? DEFAULT_FREE_TEMPLATE_ : DEFAULT_BUYER_TEMPLATE_);
+  // Реквізити (лист_покупцю) показуємо лише тоді, коли в замовленні є платний товар.
+  // Для повністю безкоштовного замовлення — лист_безкоштовно або типовий текст без оплати.
+  var tpl = free ? (settings['лист_безкоштовно'] || DEFAULT_FREE_TEMPLATE_) : (settings['лист_покупцю'] || DEFAULT_BUYER_TEMPLATE_);
   var vars = {
     'номер': o.number,
     'email': o.email,
@@ -230,7 +232,7 @@ function buyerMessage_(settings, o) {
 
   // Текст для сайту: свій шаблон (текст_на_сайті) або той самий текст листа,
   // де «цей лист» замінено на «лист, який ми надіслали на …».
-  var siteTpl = (free && settings['текст_на_сайті_безкоштовно']) || settings['текст_на_сайті'];
+  var siteTpl = free ? settings['текст_на_сайті_безкоштовно'] : settings['текст_на_сайті'];
   var siteBody = siteTpl ? fill(siteTpl).replace(/\{\s*товари\s*\}/gi, TABLE_MARK_) : body;
   if (!siteTpl) {
     var mailRef = 'лист, який ми надіслали на ' + o.email;
@@ -275,7 +277,7 @@ function buyerMessage_(settings, o) {
       parts.map(function (t) { return esc_(t).replace(/\n/g, '<br>'); }).join(tableHtml) + '</div>',
     parts: siteBody.split(TABLE_MARK_),
     unknown: unknown,
-    fromSheet: !!(settings['лист_покупцю'] || (free && settings['лист_безкоштовно'])),
+    fromSheet: free || !!settings['лист_покупцю'],
   };
 }
 
@@ -467,23 +469,15 @@ function readProducts_(withPrivate) {
       version: String(get(row, 'version') || '').trim(),
       images: String(get(row, 'images') || '').split(/[\s,;]+/).filter(function (u) { return /^https?:\/\//.test(u); }),
       demo: String(get(row, 'demo') || '').trim(),
-      // Мітки через кому або крапку з комою: «Новинка; 7 клас; Фізика»
-      tags: String(get(row, 'badge') || '').split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(String),
+      badge: String(get(row, 'badge') || '').trim(),
       order: num_(get(row, 'order')),
-      row: r + 1, // номер рядка: що нижче, то новіший товар
     };
-    if (!isFinite(p.order)) delete p.order;
+    if (!isFinite(p.order)) p.order = 1000 + r;
     if (!isFinite(p.oldPrice)) delete p.oldPrice;
     if (withPrivate) p.file = String(get(row, 'file') || '').trim();
     out.push(p);
   }
-  // Спершу закріплені числом у «Порядок», далі від нових (нижніх рядків) до старих
-  out.sort(function (a, b) {
-    var ao = a.order !== undefined, bo = b.order !== undefined;
-    if (ao && bo && a.order !== b.order) return a.order - b.order;
-    if (ao !== bo) return ao ? -1 : 1;
-    return b.row - a.row;
-  });
+  out.sort(function (a, b) { return a.order - b.order; });
   return out;
 }
 
