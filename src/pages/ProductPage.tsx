@@ -4,8 +4,8 @@ import AddToCart from '../components/AddToCart'
 import Price from '../components/Price'
 import ProductCard from '../components/ProductCard'
 import ProductImage from '../components/ProductImage'
+import ShareLinks from '../components/ShareLinks'
 import RichText from '../components/RichText'
-import TagChips, { StatusBadges } from '../components/TagChips'
 import { imgSrc, safeUrl } from '../media'
 import { useCatalog } from '../shop'
 import { site } from '../site'
@@ -22,13 +22,7 @@ export default function ProductPage() {
 
   const catalogSection = site.sections.find((s) => s.type === 'catalog')
   const demo = safeUrl(p.demo)
-  // Схожі: спершу з найбільшою кількістю спільних міток (клас, предмет), далі з тієї ж категорії
-  const keys = new Set(p.tags.filter((t) => t.kind !== 'status').map((t) => t.key))
-  const score = (x: typeof p) => x.tags.filter((t) => keys.has(t.key)).length * 2 + (x.category === p.category ? 1 : 0)
-  const related = catalog.products
-    .filter((x) => x.id !== p.id && score(x) > 0)
-    .sort((a, b) => score(b) - score(a))
-    .slice(0, 3)
+  const related = catalog.products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3)
   const main = p.images[Math.min(active, p.images.length - 1)]
 
   return (
@@ -58,8 +52,7 @@ export default function ProductPage() {
         <div className="pdetail__info">
           <p className="product__cat">{p.category}</p>
           <h1 className="pdetail__title">{p.title}</h1>
-          <StatusBadges tags={p.tags} inline />
-          <TagChips tags={p.tags} />
+          {p.badge && <span className="product__badge product__badge--inline">{p.badge}</span>}
           {p.short && <p className="lead">{p.short}</p>}
           <dl className="facts">
             {p.platforms.length > 0 && (
@@ -91,6 +84,10 @@ export default function ProductPage() {
             )}
           </div>
           {!catalog.settings.ordersEnabled && <p className="notice notice--alert">Приймання замовлень тимчасово призупинено.</p>}
+          <p className="pdetail__terms">
+            <Link to="/info/oplata-ta-otrymannya">Оплата і повернення</Link>
+          </p>
+          <ShareLinks title="Поділитися товаром" text={p.title} productId={p.id} />
         </div>
       </div>
 

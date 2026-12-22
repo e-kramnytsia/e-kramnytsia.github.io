@@ -176,7 +176,10 @@ export default function CartPage() {
 
             <label className="check">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-              <span>Погоджуюсь, що продавець використає мої контакти, щоб зв'язатися зі мною щодо замовлення.</span>
+              <span>
+                Погоджуюсь, що продавець використає мої контакти, щоб зв'язатися зі мною щодо замовлення, і приймаю{' '}
+                <Link to="/info/umovy-ta-povernennya" target="_blank">умови продажу</Link>.
+              </span>
             </label>
             {touched && !agree && <p className="field-error">Потрібна ваша згода.</p>}
 

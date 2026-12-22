@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import App from './App'
+import { openSharedLink } from './share'
 import { currentTheme, loadThemeFonts } from './themes'
 
 import './styles/themes.css'
@@ -12,6 +13,9 @@ import './styles/skins.css'
 const theme = currentTheme()
 document.documentElement.dataset.theme = theme
 loadThemeFonts(theme)
+
+// Поширене посилання …/?product=id веде на сторінку товару
+openSharedLink()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

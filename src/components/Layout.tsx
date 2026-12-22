@@ -4,6 +4,7 @@ import { site } from '../site'
 import { useCart } from '../cart'
 import { useCatalog } from '../shop'
 import { pagesOf } from '../contentPages'
+import ShareLinks from './ShareLinks'
 import ThemeSwitcher from './ThemeSwitcher'
 
 export default function Layout() {
@@ -101,6 +102,7 @@ export default function Layout() {
           )}
         </div>
         <div className="container">
+          <ShareLinks title="Поділитися крамницею" text={shopName} />
           <p className="footer__copy">
             © {new Date().getFullYear()} {shopName}
           </p>
