@@ -140,3 +140,55 @@
 @keyframes skin-float { 50% { transform: translateY(-10px); } }
 @keyframes skin-blink { 50% { opacity: 0; } }
 @keyframes skin-twinkle { from { opacity: 0.45; } to { opacity: 0.95; } }
+
+/* ---------- Веселка ---------- */
+[data-theme='veselka'] .header::after { content: ''; display: block; height: 5px; background: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #3fa9f5, #a259ff); }
+[data-theme='veselka'] .hero { background-size: 200% 200%; animation: skin-rainbow 14s ease-in-out infinite; }
+[data-theme='veselka'] .hero__title { text-shadow: 0 4px 0 rgba(31, 17, 71, 0.25); }
+[data-theme='veselka'] .btn--primary { box-shadow: 0 6px 0 rgba(31, 17, 71, 0.25); }
+[data-theme='veselka'] .btn--dark { background: linear-gradient(90deg, #ff5f6d, #a259ff); color: #fff; }
+[data-theme='veselka'] .block__title { background: linear-gradient(90deg, #ff5f6d, #a259ff 60%, #3fa9f5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme='veselka'] .cards > :nth-child(5n+1) { border-top: 6px solid #ff5f6d; }
+[data-theme='veselka'] .cards > :nth-child(5n+2) { border-top: 6px solid #ffc371; }
+[data-theme='veselka'] .cards > :nth-child(5n+3) { border-top: 6px solid #47e891; }
+[data-theme='veselka'] .cards > :nth-child(5n+4) { border-top: 6px solid #3fa9f5; }
+[data-theme='veselka'] .cards > :nth-child(5n+5) { border-top: 6px solid #a259ff; }
+[data-theme='veselka'] .nav__link.active { background: linear-gradient(90deg, #ff5f6d, #a259ff); color: #fff; }
+[data-theme='veselka'] .step__num { background: linear-gradient(135deg, #ff5f6d, #a259ff); }
+
+/* ---------- Лимонад ---------- */
+[data-theme='limonad'] .hero::before { content: '🍋'; position: absolute; right: 7%; top: 18%; font-size: 4.5rem; animation: skin-float 5s ease-in-out infinite; pointer-events: none; }
+[data-theme='limonad'] .hero::after { content: '🍓'; position: absolute; right: 22%; bottom: 12%; font-size: 3rem; animation: skin-float 6s ease-in-out -2s infinite; pointer-events: none; }
+[data-theme='limonad'] .hero__title { text-shadow: 3px 3px 0 #fff; }
+[data-theme='limonad'] .btn--primary, [data-theme='limonad'] .btn--dark { background: #ff2e7e; color: #fff; box-shadow: 0 5px 0 #b0124f; }
+[data-theme='limonad'] .btn--ghost { border-color: #22300a; color: #22300a; }
+[data-theme='limonad'] .nav__link.active { background: #d4ff3f; color: #22300a; font-weight: 700; }
+[data-theme='limonad'] .block__title { text-decoration: underline wavy #ff2e7e; text-underline-offset: 0.25em; text-decoration-thickness: 3px; }
+[data-theme='limonad'] .step__num { background: #ffe53b; color: #22300a; box-shadow: 0 4px 0 #c6a600; }
+
+/* ---------- Неон-поп ---------- */
+[data-theme='neonpop'] .header { background: rgba(18, 10, 36, 0.85); backdrop-filter: blur(8px); border-bottom-color: #ff3ea5; box-shadow: 0 0 18px rgba(255, 62, 165, 0.35); }
+[data-theme='neonpop'] .hero__title { text-shadow: 0 0 12px #ff3ea5, 0 0 32px rgba(255, 62, 165, 0.6); }
+[data-theme='neonpop'] .hero__eyebrow { text-shadow: 0 0 10px #c6ff3d; }
+[data-theme='neonpop'] .btn--primary { background: #c6ff3d; color: #120a24; box-shadow: 0 0 22px rgba(198, 255, 61, 0.55); }
+[data-theme='neonpop'] .btn--dark { background: #ff3ea5; color: #fff; box-shadow: 0 0 22px rgba(255, 62, 165, 0.55); }
+[data-theme='neonpop'] .btn--ghost { border-color: #00f5d4; color: #00f5d4; }
+[data-theme='neonpop'] .nav__link.active { box-shadow: 0 0 16px rgba(255, 62, 165, 0.7); }
+[data-theme='neonpop'] .block__title { color: #fff; text-shadow: 0 0 10px rgba(0, 245, 212, 0.7); }
+[data-theme='neonpop'] .tag:not(.tag--grade) { color: hsl(var(--tag-h) 95% 78%); background: color-mix(in srgb, var(--tag-c) 22%, var(--color-surface)); }
+
+/* ---------- Канікули ---------- */
+[data-theme='kanikuly'] .hero::before { content: ''; position: absolute; right: 10%; top: 50%; width: 180px; height: 180px; margin-top: -90px; border-radius: 50%; background: radial-gradient(circle, #fff6b0, #ffd23f 60%, transparent 62%); opacity: 0.9; pointer-events: none; animation: skin-float 8s ease-in-out infinite; }
+[data-theme='kanikuly'] .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 36px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'%3E%3Cpath d='M0 18 Q30 0 60 18 T120 18 V36 H0z' fill='%23fff8f0'/%3E%3C/svg%3E") repeat-x bottom / 120px 36px; }
+[data-theme='kanikuly'] .hero__wrap { padding-bottom: 4.5rem; }
+[data-theme='kanikuly'] .btn--primary { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+[data-theme='kanikuly'] .btn--dark { background: linear-gradient(90deg, #ff6b35, #ff3f8e); color: #fff; }
+[data-theme='kanikuly'] .nav__link.active { background: #2ec4b6; color: #fff; }
+[data-theme='kanikuly'] .block__title::after { content: ' ☀️'; }
+[data-theme='kanikuly'] .step__num { background: linear-gradient(135deg, #ff9a3c, #2ec4b6); }
+
+@keyframes skin-rainbow { 50% { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='veselka'] .hero, [data-theme='limonad'] .hero::before, [data-theme='limonad'] .hero::after, [data-theme='kanikuly'] .hero::before { animation: none; }
+}

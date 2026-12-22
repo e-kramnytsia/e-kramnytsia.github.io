@@ -375,3 +375,130 @@
   --card-hover-shadow: 0 14px 30px rgba(30, 64, 175, 0.15);
   color-scheme: light;
 }
+
+/* Веселка: Білий фон, райдужні градієнти й кольорові картки */
+[data-theme='veselka'] {
+  --color-primary: #7c3aed;
+  --color-on-primary: #ffffff;
+  --color-text: #1f1147;
+  --color-muted: #5b4f7d;
+  --color-bg: #fffaf3;
+  --color-surface: #ffffff;
+  --color-border: #ece3fb;
+  --notice-bg: #fff1d6;
+  --hero-bg: linear-gradient(120deg, #ff5f6d 0%, #ffc371 25%, #47e891 50%, #3fa9f5 75%, #a259ff 100%);
+  --hero-text: #ffffff;
+  --hero-muted: #fff7d1;
+  --hero-btn-text: #7c3aed;
+  --footer-bg: linear-gradient(90deg, #2a0e61, #1e3a8a);
+  --footer-text: rgba(255, 255, 255, 0.9);
+  --logo-filter: none;
+  --shadow: 0 14px 30px rgba(124, 58, 237, 0.18);
+  --font-heading: 'Montserrat', system-ui, sans-serif;
+  --heading-weight: 900;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --radius-btn: 999px;
+  --radius-badge: 50%;
+  --card-shadow: 0 4px 0 #ece3fb;
+  --card-hover-shadow: 0 18px 36px rgba(124, 58, 237, 0.22);
+  --card-hover-transform: translateY(-5px) rotate(-0.6deg);
+  color-scheme: light;
+}
+
+/* Лимонад: Соковиті жовтий, лайм і рожевий */
+[data-theme='limonad'] {
+  --color-primary: #ff2e7e;
+  --color-on-primary: #ffffff;
+  --color-text: #22300a;
+  --color-muted: #55603a;
+  --color-bg: #fbffe6;
+  --color-surface: #ffffff;
+  --color-border: #e3f0a8;
+  --notice-bg: #fff3a3;
+  --hero-bg: radial-gradient(circle at 85% 20%, #ffffff55 0 8%, transparent 9%), radial-gradient(circle at 12% 80%, #ffffff44 0 12%, transparent 13%), linear-gradient(135deg, #d4ff3f 0%, #ffe53b 55%, #ff9f43 100%);
+  --hero-text: #22300a;
+  --hero-muted: #7a3d00;
+  --hero-btn-text: #ffffff;
+  --footer-bg: #22300a;
+  --footer-text: #f4ffc2;
+  --logo-filter: none;
+  --shadow: 0 12px 26px rgba(255, 46, 126, 0.18);
+  --font-heading: 'Rubik', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --heading-weight: 800;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-btn: 999px;
+  --radius-badge: 50%;
+  --bw: 2px;
+  --card-shadow: 0 6px 0 #c6e15a;
+  --card-hover-shadow: 0 10px 0 #ff2e7e;
+  --card-hover-transform: translateY(-4px);
+  --bg-pattern: radial-gradient(#f0f9b0 2px, transparent 2.5px);
+  --bg-size: 22px 22px;
+  color-scheme: light;
+}
+
+/* Неон-поп: Темний фон, гарячий рожевий і лайм, що світяться */
+[data-theme='neonpop'] {
+  --color-primary: #ff3ea5;
+  --color-on-primary: #ffffff;
+  --color-text: #f6f1ff;
+  --color-muted: #b9a9dd;
+  --color-bg: #120a24;
+  --color-surface: #1d1238;
+  --color-border: #3a2770;
+  --notice-bg: #2a1a52;
+  --hero-bg: radial-gradient(circle at 20% 30%, #ff3ea580, transparent 45%), radial-gradient(circle at 80% 70%, #00f5d480, transparent 45%), #120a24;
+  --hero-text: #ffffff;
+  --hero-muted: #c6ff3d;
+  --hero-btn-text: #120a24;
+  --footer-bg: #0a0516;
+  --footer-text: #d9ccff;
+  --logo-filter: drop-shadow(0 0 6px #ff3ea5);
+  --shadow: 0 0 24px rgba(255, 62, 165, 0.35);
+  --font-heading: 'Russo One', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, sans-serif;
+  --heading-weight: 400;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-btn: 12px;
+  --radius-badge: 10px;
+  --card-shadow: 0 0 0 1px #3a2770;
+  --card-hover-shadow: 0 0 0 2px #00f5d4, 0 0 28px rgba(0, 245, 212, 0.35);
+  --card-hover-transform: translateY(-4px);
+  color-scheme: dark;
+}
+
+/* Канікули: Захід сонця над морем — помаранчевий, кораловий, бірюзовий */
+[data-theme='kanikuly'] {
+  --color-primary: #ff6b35;
+  --color-on-primary: #ffffff;
+  --color-text: #12324a;
+  --color-muted: #4f6a7d;
+  --color-bg: #fff8f0;
+  --color-surface: #ffffff;
+  --color-border: #ffe0c7;
+  --notice-bg: #dff7f5;
+  --hero-bg: linear-gradient(180deg, #ff9a3c 0%, #ff6b6b 45%, #c94b8a 70%, #2ec4b6 100%);
+  --hero-text: #ffffff;
+  --hero-muted: #fff1c1;
+  --hero-btn-text: #ff6b35;
+  --footer-bg: #0f4c5c;
+  --footer-text: #e3fbf9;
+  --logo-filter: none;
+  --shadow: 0 14px 30px rgba(255, 107, 53, 0.2);
+  --font-heading: 'Jost', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --heading-weight: 800;
+  --radius: 24px;
+  --radius-sm: 14px;
+  --radius-btn: 999px;
+  --radius-badge: 50%;
+  --card-shadow: 0 6px 18px rgba(46, 196, 182, 0.12);
+  --card-hover-shadow: 0 18px 34px rgba(255, 107, 53, 0.25);
+  --card-hover-transform: translateY(-5px);
+  color-scheme: light;
+}
