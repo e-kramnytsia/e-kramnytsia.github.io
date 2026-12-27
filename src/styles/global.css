@@ -403,3 +403,15 @@ a.tag--grade:hover { background: linear-gradient(135deg, hsl(var(--tag-h) 80% 40
 .share__url { margin-top: 0.6rem; }
 .footer .share { margin: 0.5rem 0 1.25rem; }
 .pdetail__terms { margin: 0.9rem 0 0; font-size: 0.95rem; }
+
+/* Кнопки «Поділитися» у футері: тло футера, а текст, значок і рамка — контрастним кольором його тексту */
+.footer .share__link { background: transparent; color: var(--footer-text); border-color: currentColor; }
+.footer .share__link:hover { background: color-mix(in srgb, currentColor 18%, transparent); border-color: currentColor; }
+.footer .share__link:focus-visible { outline-color: currentColor; }
+
+/* Кількість завантажень і розділ «Найпопулярніше» */
+.downloads-count { display: flex; align-items: center; gap: 0.35rem; min-height: 1.5rem; margin: 0.2rem 0 0; color: var(--color-muted); font-size: 0.88rem; }
+.downloads-count svg { flex: none; }
+.product--pending { min-height: 30rem; background: var(--notice-bg); opacity: 0.45; animation: pending 1.2s ease-in-out infinite alternate; }
+@keyframes pending { to { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .product--pending { animation: none; } }

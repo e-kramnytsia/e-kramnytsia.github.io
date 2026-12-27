@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import ProductImage from '../components/ProductImage'
 import { cart, useCart } from '../cart'
 import { OrderError, formatPrice, submitOrder, useCatalog } from '../shop'
+import { refreshDownloads } from '../downloads'
 import { site } from '../site'
 
 const CONTACT_KEY = 'shop-contact'
@@ -69,6 +70,7 @@ export default function CartPage() {
         /* без збереження теж працює */
       }
       cart.clear()
+      refreshDownloads()
       navigate('/order-done')
     } catch (err) {
       if (err instanceof OrderError && err.code === 'unavailable') {

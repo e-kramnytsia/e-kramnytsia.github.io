@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { Product } from '../shop'
 import AddToCart from './AddToCart'
+import Downloads from './Downloads'
 import Price from './Price'
 import ProductImage from './ProductImage'
 import TagChips, { StatusBadges } from './TagChips'
@@ -32,6 +33,7 @@ export default function ProductCard({ product: p, currency, ordersEnabled }: Pro
             ))}
           </ul>
         )}
+        <Downloads id={p.id} />
         <div className="product__buy">
           <Price product={p} currency={currency} />
           <AddToCart id={p.id} enabled={ordersEnabled} />

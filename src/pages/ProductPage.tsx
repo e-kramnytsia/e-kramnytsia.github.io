@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AddToCart from '../components/AddToCart'
+import Downloads from '../components/Downloads'
 import Price from '../components/Price'
 import ProductCard from '../components/ProductCard'
 import ProductImage from '../components/ProductImage'
@@ -80,6 +81,7 @@ export default function ProductPage() {
               <dd>на e-mail після оплати</dd>
             </div>
           </dl>
+          <Downloads id={p.id} />
           <p className="pdetail__price">
             <Price product={p} currency={catalog.settings.currency} />
           </p>

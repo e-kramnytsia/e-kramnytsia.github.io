@@ -2,6 +2,7 @@
  * Бекенд магазину: Google Apps Script, прив'язаний до вашої Google Таблиці.
  *
  *  GET  ?action=catalog  → товари й публічні налаштування для сайту
+ *  GET  ?action=stats    → кількість завантажень кожного товару (лише числа, без даних покупців)
  *  POST (JSON, text/plain) → оформлення замовлення: лист власнику + рядок у аркуші «Замовлення»
  *
  * Таблиця лишається приватною: сайт бачить тільки те, що повертає цей скрипт.
@@ -20,6 +21,10 @@ var TAB_PRODUCTS = 'Товари';
 var TAB_SETTINGS = 'Налаштування';
 var TAB_ORDERS = 'Замовлення';
 
+var ORDERS_ITEMS_COL = 6; // стовпець F аркуша «Замовлення»: перелік товарів
+var STATS_CACHE_KEY = 'stats';
+var STATS_CACHE_SEC = 300;
+
 var MAX_ITEMS = 30;
 var EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 
@@ -31,6 +36,7 @@ function doGet(e) {
     if (action === 'catalog' || !action) {
       return json_({ ok: true, settings: publicSettings_(readSettings_()), products: readProducts_(false) });
     }
+    if (action === 'stats') return json_({ ok: true, downloads: downloadStats_() });
     return json_({ ok: false, error: 'bad_action' });
   } catch (err) {
     return json_({ ok: false, error: 'server', message: String(err) });
@@ -117,6 +123,7 @@ function placeOrder_(data) {
       'Нове',
     ]);
     rowIndex = ordersSheet.getLastRow();
+    cache.remove(STATS_CACHE_KEY); // лічильники завантажень перерахуються з новим замовленням
   } finally {
     lock.releaseLock();
   }
@@ -505,6 +512,91 @@ function nextNumber_() {
   props.setProperty('orderCounter', String(n));
   var d = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyMMdd');
   return d + '-' + ('000' + n).slice(-3);
+}
+
+// ───────────────────────── Лічильники завантажень ─────────────────────────
+
+/**
+ * Скільки разів замовляли кожен товар: { id: кількість }.
+ * Рахується за стовпцем F аркуша «Замовлення». На сайт ідуть лише підсумкові числа
+ * для товарів, які показуються в каталозі: ні покупці, ні замовлення не розкриваються.
+ */
+function downloadStats_() {
+  var cache = CacheService.getScriptCache();
+  var saved = cache.get(STATS_CACHE_KEY);
+  if (saved) return JSON.parse(saved);
+
+  var sheet = ss_().getSheetByName(TAB_ORDERS);
+  var last = sheet ? sheet.getLastRow() : 0;
+  var cells = last > 1
+    ? sheet.getRange(2, ORDERS_ITEMS_COL, last - 1, 1).getDisplayValues().map(function (r) { return r[0]; })
+    : [];
+  var counts = countDownloads_(cells, readProducts_(false));
+  try {
+    cache.put(STATS_CACHE_KEY, JSON.stringify(counts), STATS_CACHE_SEC);
+  } catch (err) { /* завеликий обсяг для кешу: рахуватимемо щоразу */ }
+  return counts;
+}
+
+/** cells — вміст клітинок стовпця F, products — товари каталогу. */
+function countDownloads_(cells, products) {
+  var counts = {};
+  var byTitle = {};
+  products.forEach(function (p) {
+    counts[p.id] = 0;
+    var key = 't:' + norm_(p.title);
+    (byTitle[key] = byTitle[key] || []).push(p);
+  });
+  cells.forEach(function (cell) {
+    var seen = {}; // один товар в одному замовленні рахуємо один раз
+    orderedItems_(cell, byTitle).forEach(function (item) {
+      var same = byTitle['t:' + norm_(item.title)];
+      if (!same) return; // товар перейменовано, приховано або видалено
+      // Кілька товарів з однаковою назвою розрізняємо за ціною
+      var p = same.filter(function (x) { return x.price === item.price; })[0] || same[0];
+      if (seen['i:' + p.id]) return;
+      seen['i:' + p.id] = true;
+      counts[p.id]++;
+    });
+  });
+  return counts;
+}
+
+/**
+ * Розбирає клітинку виду «Назва (100 грн); Інша назва (безкоштовно)» на [{ title, price }].
+ * Товар закінчується ціною в дужках, тож у самій назві можуть бути і дужки, і крапка з комою.
+ * Рядки, вписані вручну без цін, діляться за крапкою з комою або новим рядком.
+ */
+function orderedItems_(cell, byTitle) {
+  var out = [];
+  var add = function (text, price) {
+    text = text.trim();
+    if (!text) return;
+    if (byTitle['t:' + norm_(text)] || !/[;\n]/.test(text)) {
+      out.push({ title: text, price: price });
+      return;
+    }
+    text.split(/[;\n]+/).forEach(function (t) { out.push({ title: t.trim(), price: price }); });
+  };
+  var re = /\(\s*(безкоштовно|\d[\d\s]*(?:[.,]\d+)?)[^()\d;]*\)[ \t]*(?:;|\n|$)/gi;
+  var text = String(cell == null ? '' : cell);
+  var ends = [];
+  var m;
+  while ((m = re.exec(text))) {
+    ends.push({ at: m.index, next: re.lastIndex, price: /^б/i.test(m[1]) ? 0 : num_(m[1]) });
+  }
+  ends.push({ at: text.length, next: text.length, price: NaN }); // залишок без ціни
+  var from = 0;
+  for (var i = 0; i < ends.length; i++) {
+    // «(7 клас);» усередині назви схоже на ціну, тому шукаємо найдовший збіг із назвою з каталогу
+    for (var j = ends.length - 1; j > i; j--) {
+      if (byTitle['t:' + norm_(text.slice(from, ends[j].at))]) break;
+    }
+    i = j;
+    add(text.slice(from, ends[i].at), ends[i].price);
+    from = ends[i].next;
+  }
+  return out;
 }
 
 // ───────────────────────── Допоміжне ─────────────────────────

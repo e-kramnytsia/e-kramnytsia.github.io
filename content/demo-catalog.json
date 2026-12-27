@@ -89,5 +89,13 @@
       "images": [],
       "badge": "Новинка, 8 клас, Інформатика"
     }
-  ]
+  ],
+  "downloads": {
+    "demo-konspekty": 12,
+    "demo-program": 41,
+    "demo-chrome": 5,
+    "demo-web": 0,
+    "demo-fizyka-7": 23,
+    "demo-inf-8": 8
+  }
 }

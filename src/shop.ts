@@ -1,6 +1,7 @@
 // Каталог, налаштування магазину й оформлення замовлення.
 // Дані беруться зі Google Таблиці через Google Apps Script (apps-script/Code.gs):
 //   GET  <apiUrl>?action=catalog → { ok, settings, products }
+//   GET  <apiUrl>?action=stats → кількість завантажень (окремо, у downloads.ts)
 //   POST <apiUrl> (text/plain, JSON) → оформлення замовлення, лист власнику;
 //        для безкоштовних товарів у відповіді є посилання на файл (download)
 // Якщо apiUrl у content/shop.json порожній, показується демо-каталог.
@@ -49,6 +50,9 @@ export interface Catalog {
 }
 
 const apiUrl = (config as { apiUrl?: string }).apiUrl?.trim() ?? ''
+
+/** Адреса GET-запиту до скрипту; null у демо-режимі */
+export const apiAction = (action: string) => (apiUrl ? `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=${action}` : null)
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 const num = (v: unknown) => {
@@ -147,7 +151,8 @@ function readCache(): { t: number; data: Catalog } | null {
 }
 
 async function load() {
-  if (!apiUrl) {
+  const url = apiAction('catalog')
+  if (!url) {
     setState({ catalog: normalize(demo, true), loading: false })
     return
   }
@@ -158,7 +163,7 @@ async function load() {
     if (Date.now() - cached.t < FRESH_MS) return
   }
   try {
-    const r = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=catalog`)
+    const r = await fetch(url)
     const json = await r.json()
     if (!json?.ok) throw new Error(json?.error || 'Помилка сервера')
     const catalog = normalize(json, false)

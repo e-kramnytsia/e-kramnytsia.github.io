@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom'
 import { site } from '../site'
 import { useCatalog } from '../shop'
+import { mostDownloaded, useDownloads } from '../downloads'
 import ProductCard from '../components/ProductCard'
 import TagBar from '../components/TagBar'
 
+const POPULAR_LIMIT = 8
+
 export default function HomePage() {
   const { catalog, loading, error } = useCatalog()
+  const downloads = useDownloads()
   const products = catalog?.products ?? []
+  const popular = downloads.counts ? mostDownloaded(products, downloads.counts, POPULAR_LIMIT) : []
+  // Поки числа завантажуються, тримаємо місце, щоб «Нові надходження» не стрибали вниз
+  const popularPending = !downloads.counts && downloads.loading
   const catalogSection = site.sections.find((s) => s.type === 'catalog')
   const counts = new Map<string, number>()
   products.forEach((p) => counts.set(p.category, (counts.get(p.category) ?? 0) + 1))
@@ -49,6 +56,19 @@ export default function HomePage() {
                 <span className="card__more">{counts.get(c.name)} шт. →</span>
               </Link>
             ))}
+          </div>
+        </section>
+      )}
+
+      {products.length > 0 && (popular.length > 0 || popularPending) && (
+        <section className="container block" aria-busy={popularPending}>
+          <h2 className="block__title">Найпопулярніше</h2>
+          <div className="products">
+            {popularPending
+              ? Array.from({ length: Math.min(POPULAR_LIMIT, products.length) }, (_, i) => <div key={i} className="product product--pending" aria-hidden />)
+              : popular.map((p) => (
+                  <ProductCard key={p.id} product={p} currency={catalog!.settings.currency} ordersEnabled={catalog!.settings.ordersEnabled} />
+                ))}
           </div>
         </section>
       )}
