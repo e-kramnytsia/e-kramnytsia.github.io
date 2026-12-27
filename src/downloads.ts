@@ -103,8 +103,10 @@ export function mostDownloaded(products: Product[], counts: Counts, limit: numbe
 const nf = new Intl.NumberFormat('uk-UA')
 const plural = new Intl.PluralRules('uk-UA')
 
+export const formatCount = (n: number) => nf.format(n)
+
 /** «1 завантаження», «5 завантажень» */
 export function formatDownloads(n: number): string {
   const form = plural.select(n)
-  return `${nf.format(n)} ${form === 'one' || form === 'few' ? 'завантаження' : 'завантажень'}`
+  return `${formatCount(n)} ${form === 'one' || form === 'few' ? 'завантаження' : 'завантажень'}`
 }
