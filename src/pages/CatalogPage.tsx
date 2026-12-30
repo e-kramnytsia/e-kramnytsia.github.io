@@ -1,10 +1,14 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../shop'
 import { site } from '../site'
 import TagBar from '../components/TagBar'
+import Pagination from '../components/Pagination'
 import { matchTags, tagsFromParams, type Tag } from '../tags'
+
+/** Скільки товарів на одній сторінці каталогу; якщо їх більше, з'являється пагінатор */
+const PAGE_SIZE = 15
 
 type Sort = '' | 'price-asc' | 'price-desc' | 'title'
 
@@ -37,6 +41,7 @@ export default function CatalogPage({ title, text, icon }: Props) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
+    next.delete('page') // інший список починаємо з першої сторінки
     setParams(next, { replace: true })
   }
 
@@ -45,12 +50,14 @@ export default function CatalogPage({ title, text, icon }: Props) {
     const next = new URLSearchParams(params)
     const rest = selectedTags.filter((x) => x.key !== t.key)
     next.delete('tag')
+    next.delete('page')
     ;(rest.length === selectedTags.length ? [...rest, t] : rest).forEach((x) => next.append('tag', x.label))
     setParams(next, { replace: true })
   }
   const clearTags = () => {
     const next = new URLSearchParams(params)
     next.delete('tag')
+    next.delete('page')
     setParams(next, { replace: true })
   }
 
@@ -75,6 +82,19 @@ export default function CatalogPage({ title, text, icon }: Props) {
     if (sort === 'title') list = [...list].sort((a, b) => a.title.localeCompare(b.title, 'uk'))
     return list
   }, [products, q, cat, platform, sort, selectedTags])
+
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
+  // Номер з адреси може бути хибним або завеликим (товарів поменшало)
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(params.get('page'))) || 1))
+  const listTop = useRef<HTMLDivElement>(null)
+  // Без replace: кнопка «Назад» повертає на попередню сторінку каталогу
+  const goTo = (n: number) => {
+    const next = new URLSearchParams(params)
+    if (n > 1) next.set('page', String(n))
+    else next.delete('page')
+    setParams(next)
+    listTop.current?.scrollIntoView()
+  }
 
   return (
     <section className="container block">
@@ -134,11 +154,14 @@ export default function CatalogPage({ title, text, icon }: Props) {
       ) : shown.length === 0 ? (
         <p className="notice">Нічого не знайдено. Спробуйте змінити пошук чи фільтри.</p>
       ) : (
-        <div className="products">
-          {shown.map((p) => (
-            <ProductCard key={p.id} product={p} currency={catalog!.settings.currency} ordersEnabled={catalog!.settings.ordersEnabled} />
-          ))}
-        </div>
+        <>
+          <div className="products products--paged" ref={listTop}>
+            {shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => (
+              <ProductCard key={p.id} product={p} currency={catalog!.settings.currency} ordersEnabled={catalog!.settings.ordersEnabled} />
+            ))}
+          </div>
+          <Pagination page={page} pages={pages} onPage={goTo} />
+        </>
       )}
     </section>
   )
