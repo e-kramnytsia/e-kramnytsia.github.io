@@ -7,7 +7,7 @@ import Price from './Price'
 import ProductImage from './ProductImage'
 import TagChips, { StatusBadges } from './TagChips'
 
-/** Мітка «Безкоштовно» на картці не показується (у фільтрі й на сторінці товару лишається) */
+/** Наліпку «Безкоштовно» на фото не показуємо: це слово вже стоїть на картці замість ціни */
 const isFreeTag = (t: Tag) => /^(безкоштовно|free)$/.test(t.key)
 
 interface Props {
@@ -39,7 +39,7 @@ export default function ProductCard({ product: p, currency, ordersEnabled }: Pro
         )}
         <Downloads id={p.id} />
         <div className="product__buy">
-          {p.price > 0 && <Price product={p} currency={currency} />}
+          <Price product={p} currency={currency} />
           <AddToCart id={p.id} enabled={ordersEnabled} />
         </div>
       </div>
